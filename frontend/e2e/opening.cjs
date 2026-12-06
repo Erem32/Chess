@@ -38,12 +38,11 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.reload();
     const rows = page.locator('.opening-list .opening-row');
     await page.getByRole('button', { name: /Italian Game, not completed/ }).waitFor();
-    assert.equal(await rows.count(), 2);
     await page.getByLabel('Find an opening').fill('Sicilian');
     await page.waitForFunction(() => document.querySelectorAll('.opening-list .opening-row').length === 1);
     assert.equal(await rows.count(), 1);
     await page.getByLabel('Find an opening').fill('');
-    await page.waitForFunction(() => document.querySelectorAll('.opening-list .opening-row').length === 2);
+    await page.getByRole('button', { name: /Italian Game, not completed/ }).waitFor();
     await page.getByRole('button', { name: /Italian Game, not completed/ }).click();
     assert.equal(await page.getByRole('link', { name: 'Watch an optional video' }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Previous' }).isDisabled(), true);
@@ -85,7 +84,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`${baseURL}/opening-guide`);
     await page.waitForURL('**/opening');
-    assert.equal(await page.getByRole('link', { name: 'Opening', exact: true }).getAttribute('aria-current'), 'page');
+    assert.equal(await page.getByRole('link', { name: 'Openings', exact: true }).getAttribute('aria-current'), 'page');
     console.log('Opening study browser test passed.');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

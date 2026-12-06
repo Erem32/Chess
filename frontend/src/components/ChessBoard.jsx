@@ -25,7 +25,7 @@ const FIREFOX_SAFE_PIECES = Object.fromEntries(
   ])
 );
 
-export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt }) {
+export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic" }) {
   const { moveGuidance } = useSettings();
   const boardRef = useRef(null);
   const [selectedSquare, setSelectedSquare] = useState(null);
@@ -109,6 +109,7 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
           id: "game-board",
           position: fen,
           pieces: FIREFOX_SAFE_PIECES,
+          ...(palette === "study" ? { lightSquareStyle: { backgroundColor: "#edf0d5" }, darkSquareStyle: { backgroundColor: "#91ae89" } } : {}),
           boardOrientation: playerColor === "black" ? "black" : "white",
           allowDragging: boardInteractive,
           squareStyles,

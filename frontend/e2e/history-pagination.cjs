@@ -44,7 +44,7 @@ async function request(path, { token, body } = {}) {
     await page.getByLabel('Username or email').fill(names[0]);
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.getByRole('heading', { name: `Welcome, ${names[0]}` }).waitFor();
+    await page.getByRole('heading', { name: 'Play overview' }).waitFor();
     await page.locator('.latest-game-row').first().waitFor();
     const displayed = async (selector) => (await page.locator(`${selector} strong`).allTextContents()).map((s) => Number(s.replace('Game #', '')));
     assert.deepEqual(await displayed('.latest-game-row'), ids.slice(0, 5));

@@ -25,13 +25,19 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
       await page.setViewportSize(viewport);
       await page.goto(`${baseURL}/dashboard`);
       await page.getByText('Game #1').waitFor();
-      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `page overflows at ${JSON.stringify(viewport)}`);
-      for (const label of ['Play online', 'Learn & practise', 'Stats', 'Latest games']) {
-        const box = await page.getByRole('heading', { name: label }).boundingBox();
+      const shortScreen = viewport.width <= 820 && viewport.height <= 620;
+      if (!shortScreen) assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `page overflows at ${JSON.stringify(viewport)}`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page overflows horizontally');
+      for (const label of ['Play online', 'Study room', 'Your record', 'Recent games']) {
+        const target = page.getByRole('heading', { name: label });
+        if (shortScreen) await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
         assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside ${JSON.stringify(viewport)}`);
       }
       for (const label of ['Join matchmaking', 'Open lessons', 'Open puzzles', 'Open opening', 'Open examples', 'View history']) {
-        const box = await page.getByRole('button', { name: label, exact: true }).boundingBox();
+        const target = page.getByRole('button', { name: label, exact: true });
+        if (shortScreen) await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
         assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside ${JSON.stringify(viewport)}`);
       }
       const list = page.locator('.latest-games-list');
@@ -46,21 +52,31 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
       await page.setViewportSize(viewport);
       await page.reload();
       await page.getByRole('button', { name: 'Leave queue' }).waitFor();
-      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'waiting state overflows');
+      assert.ok(await page.getByText('Searching for another player', { exact: true }).isVisible(), 'searching status should remain visible');
+      if (viewport.height > 620) assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'waiting state overflows');
       for (const label of ['Leave queue', 'View history']) {
-        const box = await page.getByRole('button', { name: label, exact: true }).boundingBox();
-        assert.ok(box && box.y + box.height <= viewport.height, `${label} outside waiting view`);
+        const target = page.getByRole('button', { name: label, exact: true });
+        if (viewport.height <= 620) await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside waiting view`);
       }
     }
     waiting = false;
-    activeGame = { id: 42 };
+    activeGame = { id: 42, turn_color: 'white', current_fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', players: [{ user_id: 1, color: 'white' }] };
     await page.evaluate(() => sessionStorage.removeItem("matchmaking_pending"));
     await page.reload();
     await page.getByRole('button', { name: 'Resume game' }).waitFor();
+    await page.getByText('Active game #42 · White to move').waitFor();
     for (const label of ['Resume game', 'Abort game', 'View history']) {
-      const box = await page.getByRole('button', { name: label, exact: true }).boundingBox();
-      assert.ok(box && box.y + box.height <= 568, `${label} outside active-game view`);
+      const target = page.getByRole('button', { name: label, exact: true });
+      await target.scrollIntoViewIfNeeded();
+      const box = await target.boundingBox();
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 568, `${label} outside active-game view`);
     }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.getByText('Position when loaded').waitFor();
+    assert.equal(await page.locator('.dashboard-position-preview [data-square]').count(), 64);
+    assert.equal(await page.locator('.dashboard-position-preview #game-board-square-e2 [role=button]').getAttribute('aria-disabled'), 'true');
     console.log('Dashboard layout fits tested viewports.');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

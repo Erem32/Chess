@@ -15,6 +15,7 @@ export default function MoveHistory({ moves = [] }) {
   return (
     <section className="panel move-panel">
       <h2>Moves</h2>
+      <div className="move-list-columns" aria-hidden="true"><span>Move</span><span>White</span><span>Black</span></div>
       {moves.length === 0 ? (
         <div className="panel-scroll" ref={scrollRef}>
           <p className="muted">No moves yet.</p>

@@ -55,3 +55,16 @@
   .history-more { padding: 0.5rem 0.9rem; }
   .history-more button { padding: 0.5rem 0.8rem; }
 }
+
+/* Compact headings and rows follow the history table in the redesign. */
+.history-archive-header h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; font-weight: 400; }
+.history-columns { display: grid; flex: 0 0 auto; grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr) minmax(190px, 1.2fr) auto; gap: 0.9rem; padding: 0.65rem 1.3rem 0.65rem calc(1.3rem + 48px + 0.9rem); border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+@media (max-width: 900px) { .history-columns { display: none; } }
+
+.history-featured { align-items: center; background: #193f31; border-radius: 9px; color: #f7faef; display: flex; gap: 1rem; justify-content: space-between; margin: 1rem 1.3rem; padding: 1rem; }
+.history-featured h3 { color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; font-weight: 400; margin: 0.3rem 0; }
+.history-featured-label { color: #d3eb91; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.history-featured a { background: #d3eb91; border-radius: 6px; color: #193f31; flex: 0 0 auto; font-weight: 600; padding: 0.65rem 0.85rem; }
+@media (max-width: 480px) { .history-featured { margin: 0.75rem; } }
+
+.history-featured p { color: #dceade; margin: 0.35rem 0 0; overflow-wrap: anywhere; }

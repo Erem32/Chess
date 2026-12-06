@@ -86,7 +86,7 @@ export default function OpeningPage() {
     return matchesText && matchesFilter;
   }) ?? [];
 
-  const [catalogRef, pageSize] = useCatalogPageSize();
+  const [catalogRef, pageSize] = useCatalogPageSize({ singleColumn: true });
   const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
 
@@ -99,7 +99,14 @@ export default function OpeningPage() {
     {error ? <><p className="error" role="alert">{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button></> :
       catalog === null ? <LoadingPlaceholder variant="cards" count={4} label="Loading opening guides" /> :
         selected ? <OpeningDetails key={selected.id} opening={selected} completed={completed.has(selected.id)}
-          onComplete={completeOpening} /> : <>
+          onComplete={completeOpening} /> : <div className="featured-catalog-layout opening-catalog-layout">
+          {catalog.length > 0 && <aside className="catalog-featured">
+            <span className="study-card-index">Opening guide</span>
+            <h2>{catalog[0].title}</h2><p>{catalog[0].line}</p>
+            <ChessBoard palette="study" fen={catalog[0].steps[0].fen} playerColor="white" isInteractive={false} />
+            <button type="button" onClick={() => selectOpening(catalog[0].id)}>Study opening</button>
+          </aside>}
+          <div className="featured-catalog-list"><h2>Opening library</h2>
           <section className="opening-controls-panel" aria-label="Opening selection">
             <div className="opening-library-summary">
               <p className="muted">{completedCount} of {catalog.length} completed · You can repeat any guide</p>
@@ -137,7 +144,7 @@ export default function OpeningPage() {
                 </ul>}
           </div>
           {visible.length > 0 && <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />}
-        </>}
+        </div></div>}
     </div>
   </section>;
 }
@@ -155,18 +162,22 @@ function OpeningDetails({ opening, completed, onComplete }) {
 
   return <>
     <div className="lesson-exercise">
-      <div className="lesson-board"><ChessBoard fen={current.fen} playerColor="white" isInteractive={false} /></div>
+      <div className="lesson-board"><ChessBoard palette="study" fen={current.fen} playerColor="white" isInteractive={false} /></div>
       <div className="lesson-copy">
         <span className="study-card-index">{opening.line} · STEP {step} / {lastStep}</span>
         <h2>{opening.title}</h2>
         <p className="guide-move">{moveLabel(step, current.move)}</p>
-        <p className="study-instruction" aria-live="polite">{current.explanation}</p>
+        <p className="study-instruction replay-explanation" aria-live="polite">{current.explanation}</p>
         <div className="actions study-actions">
           <button type="button" className="secondary-button" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}><UiIcon name="back" /> Previous</button>
           <button type="button" disabled={step === lastStep} onClick={nextMove}>Next move <UiIcon name="arrow" /></button>
         </div>
-        {step === lastStep && <p className="study-feedback is-success" role="status">You've reached the end. You can go back or study this guide again.</p>}
-        {completed && step !== lastStep && <p className="opening-completed-note">Completed — you can revisit this guide whenever you like.</p>}
+        <div className="opening-feedback-slot">{step === lastStep && <p className="study-feedback is-success" role="status">You've reached the end. You can go back or study this guide again.</p>}
+        {completed && step !== lastStep && <p className="opening-completed-note">Completed — you can revisit this guide whenever you like.</p>}</div>
+        <section className="opening-line" aria-label="Opening line">
+          <span className="study-card-index">Opening line</span>
+          <ol>{opening.steps.slice(1).map((item, index) => <li key={`${index}-${item.move}`} aria-current={step === index + 1 ? "step" : undefined}>{moveLabel(index + 1, item.move)}</li>)}</ol>
+        </section>
       </div>
     </div>
     <section className="opening-ideas"><h3>Ideas to remember</h3><ul>{opening.ideas.map((idea) => <li key={idea}>{idea}</li>)}</ul>

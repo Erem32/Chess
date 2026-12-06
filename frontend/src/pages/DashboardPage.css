@@ -6,7 +6,7 @@
     .app-shell:has(.dashboard-page) > .page { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; width: 100%; }
     .dashboard-page { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; gap: 0.7rem; }
     .dashboard-page > .study-header { flex: 0 0 auto; }
-    .dashboard-page .dashboard-grid { flex: 1 1 auto; min-height: 0; align-items: stretch; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "play learn" "stats history"; }
+    .dashboard-page .dashboard-grid { flex: 1 1 auto; min-height: 0; align-items: stretch; gap: 0.75rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "play learn" "history stats"; }
     .dashboard-page .dashboard-grid > .dashboard-main, .dashboard-grid > .dashboard-sidebar { display: contents; }
     .dashboard-page .dashboard-play-card { grid-area: play; align-content: start; }
     .dashboard-page .dashboard-learning-card { grid-area: learn; align-content: start; }
@@ -46,7 +46,7 @@
   .dashboard-page .dashboard-searching p { display: none; }
 }
 
-@media (min-height: 560px) and (max-height: 699px) and (max-width: 820px) {
+@media (min-height: 560px) and (max-height: 740px) and (max-width: 820px) {
   .dashboard-page { gap: 0.35rem; }
   .dashboard-page .study-eyebrow { display: none; }
   .dashboard-page .study-header h1 { font-size: 1.3rem; }
@@ -57,7 +57,36 @@
   .dashboard-page .dashboard-learning-link { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
   .dashboard-page .dashboard-stat-card { padding: 0.2rem; }
 }
-@media (min-height: 560px) and (max-height: 699px) and (max-width: 820px) {
-  .dashboard-page .dashboard-searching { display: none; }
-  .dashboard-page .dashboard-play-card:has(.dashboard-searching) .dashboard-play-note { display: none; }
+
+/* Prototype: a prominent play panel beside the study shortcuts. */
+.dashboard-page .dashboard-play-card { background: #193f31; border-color: #193f31; color: #f7faef; }
+.dashboard-page .dashboard-play-card h2, .dashboard-page .dashboard-play-card .muted,
+.dashboard-page .dashboard-play-card .dashboard-status { color: #f7faef; }
+.dashboard-page .dashboard-play-card .dashboard-searching { background: #254c3b; border-color: #537261; }
+.dashboard-page .dashboard-play-card .dashboard-searching strong { color: #fff; }
+.dashboard-page .dashboard-play-card .dashboard-actions button:not(.secondary-button):not(.danger-button) { background: #d3eb91; color: #193f31; }
+.dashboard-page .dashboard-play-card .dashboard-actions .secondary-button { background: #345b49; color: #fff; }
+@media (max-width: 820px) {
+  .dashboard-page .dashboard-search-slot { height: 2.8rem; }
+  .dashboard-page .dashboard-feedback-slot { height: 2rem; }
+}
+/* Allow short displays to scroll instead of clipping the lower panels. */
+@media (max-width: 820px) and (max-height: 620px) {
+  .app-shell:has(.dashboard-page) { height: auto; min-height: 100dvh; }
+  .dashboard-page .dashboard-grid { grid-template-rows: auto auto auto minmax(8rem, auto); }
+}
+
+/* Reserve preview space so loading an active position does not move controls. */
+.dashboard-position-preview { display: none; }
+@media (min-width: 1100px) {
+  .dashboard-page .dashboard-play-card { position: relative; padding-right: 190px; }
+  .dashboard-position-preview { display: grid; gap: 0.3rem; position: absolute; right: 1rem; top: 1rem; width: 160px; color: #dceade; font-size: 0.7rem; text-align: center; }
+}
+
+.dashboard-callout strong { color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; }
+.dashboard-callout p { color: #dceade; margin: 0.3rem 0 0; }
+@media (max-width: 820px) { .dashboard-callout strong { font-size: 1rem; } .dashboard-callout p { display: none; } }
+@media (max-width: 820px) {
+  .dashboard-page .dashboard-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 3.5rem; }
+  .dashboard-page .dashboard-actions button { min-width: 0; width: 100%; }
 }

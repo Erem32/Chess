@@ -57,6 +57,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     ];
     await page.reload();
     await page.getByText('vs rival').waitFor();
+    await page.getByText('Opponent: rival · White', { exact: true }).waitFor();
     await page.getByText('Lost by resignation').waitFor();
     await page.getByText('Opponent unavailable', { exact: true }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Resume game 11' }).getAttribute('href'), '/games/11');
@@ -70,6 +71,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.evaluate(() => localStorage.setItem('text_size', 'larger'));
     await page.reload();
     await page.getByText('vs rival').waitFor();
+    await page.getByText('Opponent: rival · White', { exact: true }).waitFor();
     for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(viewport);
       assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));

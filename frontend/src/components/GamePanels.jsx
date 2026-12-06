@@ -18,6 +18,9 @@ export function PlayerSummaryPanel({ playerSummary }) {
 }
 
 export function GameActionPanel({
+  isGameOver,
+  onBack,
+  onHistory,
   canResign,
   canClaimDraw,
   claimBusy,
@@ -29,33 +32,27 @@ export function GameActionPanel({
   onOfferDraw,
   onResign
 }) {
-  if (!canResign && !canClaimDraw && !canOfferDraw && !canRespondToDraw) return null;
+  const visible = isGameOver || canResign || canClaimDraw || canOfferDraw || canRespondToDraw;
   return (
-    <div className="panel button-panel">
-      {canResign && (
-        <div className="actions">
-          <button type="button" className="danger-button" onClick={onResign}>
-            <span aria-hidden="true">🏁</span> Resign
-          </button>
+    <section className="panel button-panel" aria-label="Game actions" style={{ visibility: visible ? "visible" : "hidden" }}>
+      <h2>{isGameOver ? "Game complete" : "Game actions"}</h2>
+      {isGameOver ? <div className="game-action-grid game-result-actions">
+        <button type="button" onClick={onBack}>Back to dashboard</button>
+        <button type="button" className="secondary-button" onClick={onHistory}>Game history</button>
+      </div> : <div className="game-action-grid">
+        <div className="game-action-slot">
+          {canOfferDraw && <button type="button" className="secondary-button" onClick={onOfferDraw}>Offer draw</button>}
+          {canRespondToDraw && <><button type="button" className="secondary-button" onClick={onAcceptDraw}>Accept draw</button>
+            <button type="button" className="danger-button" onClick={onDeclineDraw}>Decline</button></>}
         </div>
-      )}
-      <div className="actions">
-        {canClaimDraw && (
-          <button type="button" className="secondary-button" onClick={onCheckClaim} disabled={claimBusy}>
-            {claimBusy ? "Checking..." : "Check draw claim"}
-          </button>
-        )}
-        {canOfferDraw && (
-          <button type="button" className="secondary-button" onClick={onOfferDraw}>½ Offer draw</button>
-        )}
-        {canRespondToDraw && (
-          <>
-            <button type="button" className="secondary-button" onClick={onAcceptDraw}>½ Accept draw</button>
-            <button type="button" className="danger-button" onClick={onDeclineDraw}>Decline</button>
-          </>
-        )}
-      </div>
-    </div>
+        <div className="game-action-slot">
+          {canClaimDraw && <button type="button" className="secondary-button" onClick={onCheckClaim} disabled={claimBusy}>{claimBusy ? "Checking..." : "Check draw claim"}</button>}
+        </div>
+        <div className="game-action-slot">
+          {canResign && <button type="button" className="danger-button" onClick={onResign}>Resign</button>}
+        </div>
+      </div>}
+    </section>
   );
 }
 

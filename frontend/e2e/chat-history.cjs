@@ -56,6 +56,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !frontend || !api || !ws
     await sendMessages(1, 205);
     await page.evaluate((token) => localStorage.setItem('access_token', token), viewer);
     await page.goto(`${frontend}/games/${gameId}`);
+    await page.getByRole('navigation', { name: 'Game information' }).getByRole('button', { name: 'Chat' }).click();
     const chat = page.locator('.desktop-game-sidebar .chat-panel').first();
     const chatMessage = (number) => chat.locator('.chat-messages p').filter({ hasText: new RegExp(`Message ${number}$`) });
     await chatMessage(205).waitFor();

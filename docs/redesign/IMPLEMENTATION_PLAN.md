@@ -5,7 +5,19 @@ Use [chess-redesign.pdf](chess-redesign.pdf) as the visual reference. Follow its
 ## Progress
 
 - **Baseline:** partially recorded in [BASELINE.md](BASELINE.md). Existing screenshots, test results and known limitations remain useful; finish missing checks when the relevant screen is changed rather than blocking implementation on a complete screenshot inventory.
-- **Passes 1–3:** not started. Mark each pass and any unfinished mocks here as work progresses.
+- **Pass 1 — in progress:** light-theme palette and shared heading typography updated; the examples, lessons, openings and puzzles catalogues now have featured positions and compact single-column rows; row pagination adapts to the available height. Play / Study / History navigation, the shared Study room heading and study-section tabs are in place; activity headers show the selected item. Opening activities now include a compact move-line reference. Study activity screens use separate board and information surfaces, with green study boards and stable explanation and completion areas for opening and example replays; puzzle controls now precede the reserved solution area to match the initial prototype state; detailed prototype matching remains. The development-only puzzle-level mock is available at `/dev/redesign/puzzle-levels`; real difficulty rules remain outstanding. **Pass 2 — in progress:** dashboard panel arrangement, play-panel styling and a read-only active-position snapshot and turn summary are in place; dashboard controls pass viewport checks, including scroll reachability at 320 × 568. The game room has a title and breadcrumb, a two-column desktop layout with status, move/chat tabs and the prototype board palette and frame; the disposable two-player smoke passed after the tab change. The status panel appears beside the board on desktop and reserves space on compact screens. Game actions now use a labeled, fixed-slot layout so draw-offer states do not move the other actions. A disposable two-player smoke and chat-history check passed after these changes; the short-desktop sidebar was adjusted to fit. the history list has a compact table header and a featured latest-game card with opponent and side. A development-only matchmaking preview is available at `/dev/redesign/matchmaking`; the real matchmaking presentation and remaining game-room and history redesign remain. **Pass 3 — in progress:** login and registration now use the prototype’s split layout; settings now includes light/dark controls and a signed-in account panel alongside existing preferences; final review remains. The headers browser check now validates the redesigned outer page alignment and Study links at desktop and mobile widths.
+
+### Current Play checkpoint
+
+Desktop game move history now uses paired White/Black columns, while retaining the existing move records and scrolling. The Play overview has prototype-aligned Study room, Recent games and Your record sections and uses the reserved primary panel for the current queue/game state. Implementation is in progress; the next grouped Play verification has not yet run.
+
+### Play implementation checkpoint
+
+The Play overview heading now matches the prototype. The game room has a game title and breadcrumb, real participant labels around the desktop board, and action buttons in a labeled, fixed-slot layout for offers, claims and resignation. Completed games show their result in the reserved status panel with dashboard and history actions, keeping the board visible. This newest result layout has not yet been verified. The grouped verification passed: frontend unit tests (36), lint and build; dashboard and history fixture checks; and disposable two-player and chat-history smoke checks. Desktop and 390 × 700 game-room spacing was adjusted after the new heading; broader visual comparison and the real matchmaking presentation remain. The server remains authoritative for actions.
+
+### Latest checkpoint
+
+Study catalogue rows and headings were compared with the desktop light prototype; activity details and narrow-screen visual comparisons remain. The frontend build, 36 unit tests, lint, and the lessons, puzzles, openings, examples, catalogue and header browser checks passed for this batch. The real difficulty filter remains a development-only mock.
 
 ## 1. Shared design and study screens
 
@@ -37,8 +49,8 @@ If matching the PDF needs behavior that does not exist, create a clearly marked 
 
 | Mock ID | Prototype behavior | Later implementation |
 | --- | --- | --- |
-| `puzzle-levels` | Preview the difficulty filter and fixture results (pages 3–5); retain real solved filters. | Define rating thresholds and unrated handling, connect real data and test, then remove the mock. |
-| `match-found` | Preview separate waiting and opponent-found screens (pages 62–63); retain the working queue flow. | Decide the desired flow, connect authoritative matchmaking and test reconnect/cancellation, then remove the mock. |
-| `game-preview` | If real position data is unavailable, preview the dashboard board with a labeled fixture only in the isolated mock (page 60). | Supply a real current position or use a decorative board, then remove the fixture. |
+| `puzzle-levels` | Development-only `/dev/redesign/puzzle-levels` previews the difficulty filter and fixture results (pages 3–5); real solved filters remain unchanged. | Define rating thresholds and unrated handling, connect real data and test, then remove the mock. |
+| `match-found` | Development-only `/dev/redesign/matchmaking` previews waiting, cancellation and opponent-found states (pages 62–63); the working queue flow remains unchanged. | Decide the desired flow, connect authoritative matchmaking and test reconnect/cancellation, then remove the mock. |
+| `game-preview` | The active-game response supplies `current_fen`; the dashboard shows a labeled read-only snapshot (page 60). | No mock needed. Verify refresh and live-update expectations during final review; the snapshot represents the position when loaded. |
 
 Add other missing behavior as it is discovered, noting the mock entry point and the work needed to replace it. The PDF leaves dark theme, responsive layouts and several error states unspecified; adapt existing behavior without inventing production rules.

@@ -62,3 +62,13 @@
   .opening-controls-panel { gap: 0.35rem; margin-bottom: 0.5rem; padding: 0.5rem 0.7rem; }
   .opening-filter button { padding: 0.4rem 0.55rem; }
 }
+
+.opening-catalog-layout { min-height: 0; }
+.opening-catalog-layout .opening-controls-panel { border: 0; padding: 0; }
+@media (max-width: 700px) { .opening-catalog-layout { overflow-y: auto; } }
+.opening-catalog-layout > .featured-catalog-list:only-child { grid-column: 1 / -1; }
+
+.opening-line { background: var(--color-bg-surface-muted); border-radius: 8px; margin-top: 0.75rem; max-height: 7rem; overflow-y: auto; padding: 0.8rem; width: 100%; }
+.opening-line ol { display: grid; gap: 0.3rem 0.8rem; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.opening-line li { font-size: 0.85rem; }
+.opening-line li[aria-current="step"] { color: var(--color-link); font-weight: 700; }

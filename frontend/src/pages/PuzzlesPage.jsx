@@ -161,25 +161,34 @@ export default function PuzzlesPage() {
 
   const completedCount = catalog?.filter((puzzle) => completed.has(puzzle.id)).length ?? 0;
   const visible = catalog?.filter((puzzle) => filter === "all" || (filter === "solved" ? completed.has(puzzle.id) : !completed.has(puzzle.id))) ?? [];
-  const [catalogRef, pageSize] = useCatalogPageSize();
+  const [catalogRef, pageSize] = useCatalogPageSize({ singleColumn: true });
   const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const selectedIndex = catalog?.findIndex((puzzle) => puzzle.id === selected?.id) ?? -1;
   const nextPuzzle = selectedIndex >= 0 ? catalog[selectedIndex + 1] : null;
+  const featuredPuzzle = catalog?.find((puzzle) => !completed.has(puzzle.id)) ?? catalog?.[0];
   const storageWarning = progress.userId === userId && !progress.persistent;
   const previousReviewFen = reviewStep > 0 ? review?.steps[reviewStep - 1].fen : null;
   const reviewMove = reviewStep > 0 ? review?.steps[reviewStep].move : null;
   const reviewColor = previousReviewFen?.split(" ")[1] === "b" ? "Black" : "White";
 
   return <section className={`study-page puzzles-page${selected ? " study-page--detail" : " study-catalog-page"}`}>
-    <PageHeader eyebrow="LEARN & PRACTISE" title="Puzzles" description="Find the best continuation in each position."
+    <PageHeader eyebrow="LEARN & PRACTISE" title={selected ? (TITLES[selected.id] ?? "Find the move") : "Puzzles"} description="Find the best continuation in each position."
       backToList={selected ? { label: "All puzzles", onClick: () => selectPuzzle(null) } : null} />
     {storageWarning && <p className="puzzle-warning" role="status">Progress could not be saved in this browser. You can still solve puzzles.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {error && catalog === null && <button type="button" onClick={() => setLoadAttempt((value) => value + 1)}>Retry loading</button>}
     {catalog === null && !error && <LoadingPlaceholder variant="cards" count={3} label="Loading puzzles" />}
     {catalog?.length === 0 && <p className="muted">No puzzles are available yet.</p>}
-    {catalog?.length > 0 && !selected && <>
+    {catalog?.length > 0 && !selected && <div className="featured-catalog-layout">
+      <aside className="catalog-featured">
+        <span className="study-card-index">{completed.has(featuredPuzzle.id) ? "Solved puzzle" : "Next unsolved"}</span>
+        <h2>{TITLES[featuredPuzzle.id] ?? "Find the move"}</h2>
+        <p>{featuredPuzzle.fen.split(" ")[1] === "b" ? "Black" : "White"} to move</p>
+        <ChessBoard palette="study" fen={featuredPuzzle.fen} playerColor={featuredPuzzle.fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
+        <button type="button" className="puzzle-start" onClick={() => selectPuzzle(featuredPuzzle)}>{completed.has(featuredPuzzle.id) ? "Repeat puzzle" : "Start next unsolved"} <UiIcon name="arrow" /></button>
+      </aside>
+      <div className="featured-catalog-list"><h2>Puzzle library</h2>
       <div className="puzzle-toolbar">
         <strong>{completedCount} / {catalog.length} solved</strong>
         <div className="puzzle-filters" role="group" aria-label="Filter puzzles">
@@ -187,7 +196,6 @@ export default function PuzzlesPage() {
             className={filter === value ? "is-active" : ""} aria-pressed={filter === value}
             onClick={() => { setFilter(value); setPage(0); }}>{label}</button>)}
         </div>
-        <button type="button" className="puzzle-start" onClick={() => selectPuzzle(catalog.find((puzzle) => !completed.has(puzzle.id)) ?? catalog[0])}>Start next unsolved <UiIcon name="arrow" /></button>
       </div>
       <div className="study-catalog-scroll" ref={catalogRef}>
       {visible.length === 0 ? <p className="muted">No puzzles match this filter.</p> : <>
@@ -207,10 +215,10 @@ export default function PuzzlesPage() {
       </>}
       </div>
       {visible.length > 0 && <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />}
-    </>}
+    </div></div>}
     {selected && <>
       <div className="lesson-exercise">
-        <div className="lesson-board"><ChessBoard fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
+        <div className="lesson-board"><ChessBoard palette="study" fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
           isInteractive={!pending && status === "playing"} onMove={attempt}
           onInvalidAttempt={({ sourceSquare, targetSquare }) => attempt(sourceSquare + targetSquare)} /></div>
         <div className="lesson-copy">
@@ -222,6 +230,12 @@ export default function PuzzlesPage() {
             {hint && <p className="study-feedback">{hint}</p>}
             {feedback && <p className={`study-feedback${status === "solved" ? " is-success" : ""}`}>{feedback}</p>}
           </div>
+          <div className="actions study-actions">
+            {status === "playing" && <><button type="button" className="secondary-button" onClick={showHint} disabled={pending}>Hint</button>
+              <button type="button" className="secondary-button" onClick={reveal} disabled={pending}>Reveal solution</button></>}
+            {status !== "playing" && nextPuzzle && <button type="button" onClick={() => selectPuzzle(nextPuzzle)}>Next puzzle <UiIcon name="arrow" /></button>}
+            <button type="button" className="secondary-button" onClick={() => selectPuzzle(selected)}><UiIcon name="refresh" /> Retry</button>
+          </div>
           <div className="puzzle-review-slot">{status === "revealed" && review && <section className="puzzle-review" aria-label="Solution replay">
             <span className="study-card-index">Solution · Step {reviewStep} / {review.steps.length - 1}</span>
             <p className="guide-move" aria-live="polite">{reviewMove ? `${reviewColor}: ${reviewMove}` : "Starting position"}</p>
@@ -231,12 +245,6 @@ export default function PuzzlesPage() {
               <button type="button" disabled={reviewStep === review.steps.length - 1} onClick={() => changeReviewStep(reviewStep + 1)}>Next move <UiIcon name="arrow" /></button>
             </div>
           </section>}</div>
-          <div className="actions study-actions">
-            {status === "playing" && <><button type="button" className="secondary-button" onClick={showHint} disabled={pending}>Hint</button>
-              <button type="button" className="secondary-button" onClick={reveal} disabled={pending}>Reveal solution</button></>}
-            {status !== "playing" && nextPuzzle && <button type="button" onClick={() => selectPuzzle(nextPuzzle)}>Next puzzle <UiIcon name="arrow" /></button>}
-            <button type="button" className="secondary-button" onClick={() => selectPuzzle(selected)}><UiIcon name="refresh" /> Retry</button>
-          </div>
           {status !== "playing" && selected.source_url && <p className="puzzle-source"><a href={selected.source_url} target="_blank" rel="noreferrer noopener">View original puzzle on Lichess</a></p>}
         </div>
       </div>

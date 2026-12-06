@@ -35,7 +35,6 @@ export default function GamePage() {
   const pendingChatRef = useRef(null);
   const pendingMoveRef = useRef(null);
   const [movePending, setMovePending] = useState(false);
-  const [resultDismissed, setResultDismissed] = useState(false);
   if (!pendingChatRef.current) pendingChatRef.current = createPendingChat();
   const currentGameRef = useRef(gameId);
   currentGameRef.current = gameId;
@@ -57,6 +56,7 @@ export default function GamePage() {
     reconnectSchedulerRef.current = createReconnectScheduler(() => setSocketAttempt((current) => current + 1));
   }
   const [mobilePanel, setMobilePanel] = useState("players");
+  const [desktopPanel, setDesktopPanel] = useState("moves");
   const { options: claimOptions, selectedMove: claimMove, setSelectedMove: setClaimMove, busy: claimBusy, checkClaim: handleCheckClaim, claimDraw: handleClaimDraw, closeClaim } = useDrawClaims({ gameId, fen, gameStatus: game?.status, revisionRef, setGame, setError, setInfo });
   const isGameOver = game && game.status !== "active" && game.status !== "waiting";
   const socketToken = token ?? getAuthToken();
@@ -64,6 +64,9 @@ export default function GamePage() {
   const playerColor = resolvePlayerColor(game, currentUserId);
   const playerNamesById = buildPlayerNamesById(game);
   const playerSummary = buildPlayerSummary(game, currentUserId);
+  const bottomColor = playerColor === "black" ? "black" : "white";
+  const bottomPlayer = playerSummary.find((player) => player.color === bottomColor);
+  const topPlayer = playerSummary.find((player) => player.color !== bottomColor && player.color);
   const canConnect = Boolean(socketToken);
   const canOpenSocket = canConnect && String(game?.id) === String(gameId);
   const boardIsCurrent = boardMatchesGame(game, fen);
@@ -358,41 +361,22 @@ export default function GamePage() {
 
   return (
     <section className="game-layout">
-      <aside className="game-side-column desktop-game-sidebar">
-        <PlayerSummaryPanel playerSummary={playerSummary} />
-        <ChatBox
-          messages={olderMessages ?? messages}
-          onLoadOlder={loadOlder}
-          onShowLatest={showLatest}
-          isOlderPage={olderMessages !== null}
-          canLoadOlder={olderAvailable && (olderMessages !== null || messages.length === 100)}
-          isLoadingOlder={loadingOlder}
-          historyError={historyError}
-          historyExhausted={!olderAvailable}
-          onSend={sendChat}
-          message={chatDraft}
-          onMessageChange={setChatDraft}
-          isSending={chatSending}
-          error={chatError}
-          getAuthorLabel={(message) => playerNamesById[message.user_id] ?? resolvePlayerChatLabel(game, message.user_id)}
-        />
-      </aside>
+      <header className="game-room-heading">
+        <span>Play / Game room</span>
+        <h1>Game #{gameId}</h1>
+      </header>
       <div className="game-board-column">
-        {isGameOver && !resultDismissed && (
-          <section className="game-over-panel" role="dialog" aria-label="Game over">
-            <h2>Game over</h2>
-            <p>{formatGameResult(game)}</p>
-            <button type="button" className="secondary-button" onClick={() => setResultDismissed(true)}>View board</button>
-            <button type="button" onClick={() => navigate("/dashboard")}>
-              Back to dashboard
-            </button>
-          </section>
-        )}
-        {game && String(game.id) === String(gameId) ? <ChessBoard fen={fen} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
-          <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
+        <div className="game-board-shell">
+          <div className="game-board-player"><strong>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" fen={fen} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
+            <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
+          <div className="game-board-player"><strong>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
+        </div>
         {game && <CapturedPiecesPanel fen={fen} playerColor={playerColor} />}
-        <section className={`panel board-feedback-panel ${feedback ? `is-${feedback.tone}` : "is-empty"}`}>
-          {feedback ? (
+        <section className={`panel board-feedback-panel mobile-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
+          {isGameOver ? (
+            <><h2>Game over</h2><p>{formatGameResult(game)}</p></>
+          ) : feedback ? (
             <p className={feedback.tone === "error" ? "error" : "muted"}>{feedback.message}</p>
           ) : (
             <p className="muted">Status ready.</p>
@@ -432,6 +416,9 @@ export default function GamePage() {
             <>
               <PlayerSummaryPanel playerSummary={playerSummary} />
               <GameActionPanel
+                isGameOver={isGameOver}
+                onBack={() => navigate("/dashboard")}
+                onHistory={() => navigate("/history")}
                 canResign={canResign}
                 canClaimDraw={canClaimDraw}
                 claimBusy={claimBusy}
@@ -474,8 +461,46 @@ export default function GamePage() {
         </section>
       </div>
       <aside className="game-side-column desktop-game-sidebar">
-        <MoveHistory moves={moves} />
+        <section className={`panel board-feedback-panel desktop-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
+          {isGameOver ? (
+            <><h2>Game over</h2><p>{formatGameResult(game)}</p></>
+          ) : feedback ? (
+            <p className={feedback.tone === "error" ? "error" : "muted"}>{feedback.message}</p>
+          ) : (
+            <p className="muted">Status ready.</p>
+          )}
+          {!isLoading && !game && error && (
+            <button type="button" onClick={() => setLoadAttempt((current) => current + 1)}>Retry loading game</button>
+          )}
+        </section>
+        <PlayerSummaryPanel playerSummary={playerSummary} />
+        <nav className="game-desktop-tabs" aria-label="Game information">
+          <button type="button" className="secondary-button" aria-pressed={desktopPanel === "moves"} onClick={() => setDesktopPanel("moves")}>Moves</button>
+          <button type="button" className="secondary-button" aria-pressed={desktopPanel === "chat"} onClick={() => setDesktopPanel("chat")}>Chat</button>
+        </nav>
+        <div hidden={desktopPanel !== "moves"}><MoveHistory moves={moves} /></div>
+        <div hidden={desktopPanel !== "chat"}>
+        <ChatBox
+          messages={olderMessages ?? messages}
+          onLoadOlder={loadOlder}
+          onShowLatest={showLatest}
+          isOlderPage={olderMessages !== null}
+          canLoadOlder={olderAvailable && (olderMessages !== null || messages.length === 100)}
+          isLoadingOlder={loadingOlder}
+          historyError={historyError}
+          historyExhausted={!olderAvailable}
+          onSend={sendChat}
+          message={chatDraft}
+          onMessageChange={setChatDraft}
+          isSending={chatSending}
+          error={chatError}
+          getAuthorLabel={(message) => playerNamesById[message.user_id] ?? resolvePlayerChatLabel(game, message.user_id)}
+        />
+        </div>
         <GameActionPanel
+          isGameOver={isGameOver}
+          onBack={() => navigate("/dashboard")}
+          onHistory={() => navigate("/history")}
           canResign={canResign}
           canClaimDraw={canClaimDraw}
           claimBusy={claimBusy}

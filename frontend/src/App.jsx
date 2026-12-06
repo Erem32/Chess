@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import Navbar from "./components/Navbar.jsx";
@@ -13,6 +13,12 @@ import PuzzlesPage from "./pages/PuzzlesPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import TeachingPage from "./pages/TeachingPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
+
+// MOCK(redesign:puzzle-levels): development-only visual preview.
+const PuzzleLevelPreview = import.meta.env.DEV ? lazy(() => import("./mocks/redesign/PuzzleLevelPreview.jsx")) : null;
+
+// MOCK(redesign:match-found): development-only visual preview.
+const MatchmakingPreview = import.meta.env.DEV ? lazy(() => import("./mocks/redesign/MatchmakingPreview.jsx")) : null;
 
 const THEME_STORAGE_KEY = "theme_mode";
 
@@ -35,8 +41,10 @@ export default function App() {
       />
       <main className="page">
         <Routes>
+          {PuzzleLevelPreview && <Route path="/dev/redesign/puzzle-levels" element={<Suspense fallback={<p>Loading preview…</p>}><PuzzleLevelPreview /></Suspense>} />}
+          {MatchmakingPreview && <Route path="/dev/redesign/matchmaking" element={<Suspense fallback={<p>Loading preview…</p>}><MatchmakingPreview /></Suspense>} />}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings" element={<SettingsPage theme={theme} onThemeChange={setTheme} />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route

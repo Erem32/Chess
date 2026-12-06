@@ -22,7 +22,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByLabel('Username or email').fill(name);
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.getByRole('heading', { name: `Welcome, ${name}` }).waitFor();
+    await page.getByRole('heading', { name: 'Play overview' }).waitFor();
     async function fits(label) {
       const size = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, viewport: innerHeight, width: innerWidth, board: document.querySelector('.board-wrap').getBoundingClientRect().height }));
       assert.ok(size.page <= size.viewport + 1, `${label}: page ${size.page}px exceeds viewport ${size.viewport}px`);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageHeader from "../components/PageHeader.jsx";
+import AuthArtwork from "../components/AuthArtwork.jsx";
 import "./LessonsPage.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -41,6 +42,8 @@ export default function LoginPage() {
 
   return (
     <section className="auth-page">
+      <AuthArtwork />
+      <div className="auth-content">
       <PageHeader eyebrow="Online chess" title="Login" description="Welcome back. Your next game awaits." showBack={false} />
       <div className="auth-feedback" role="status">
         {location.state?.registrationComplete && <p className="auth-notice">Account created. You can now log in.</p>}
@@ -58,6 +61,7 @@ export default function LoginPage() {
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Logging in..." : "Login"}</button>
       </form>
       <p className="auth-footer">New here? <Link to="/register">Create an account</Link></p>
+      </div>
     </section>
   );
 }

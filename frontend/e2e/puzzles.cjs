@@ -56,8 +56,9 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.setViewportSize({ width: 1280, height: 720 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
     assert.ok(await page.locator('.study-catalog-scroll').evaluate((element) => element.scrollHeight <= element.clientHeight + 1), 'puzzle cards should fit on screen');
+    const firstPageCount = await page.locator('.study-catalog-scroll .study-card').count();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('button', { name: 'Puzzle 13: Test move 12' }).waitFor();
+    await page.getByRole('button', { name: `Puzzle ${firstPageCount + 1}: Test move ${firstPageCount}` }).waitFor();
     await page.getByRole('button', { name: 'Previous', exact: true }).click();
     await page.getByRole('button', { name: 'Puzzle 1: Test move 0' }).click();
     const move = async (from, to) => { await page.locator(`[data-square="${from}"]`).click(); await page.locator(`[data-square="${to}"]`).click(); };

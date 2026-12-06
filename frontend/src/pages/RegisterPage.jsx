@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageHeader from "../components/PageHeader.jsx";
+import AuthArtwork from "../components/AuthArtwork.jsx";
 import "./LessonsPage.css";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -28,6 +29,8 @@ export default function RegisterPage() {
 
   return (
     <section className="auth-page">
+      <AuthArtwork />
+      <div className="auth-content">
       <PageHeader eyebrow="Online chess" title="Register" description="Create an account and find your next opponent." showBack={false} />
       <form onSubmit={handleSubmit} className="form-card" aria-busy={isSubmitting}>
         <div className="auth-field">
@@ -46,6 +49,7 @@ export default function RegisterPage() {
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Creating account..." : "Register"}</button>
       </form>
       <p className="auth-footer">Already have an account? <Link to="/login">Login</Link></p>
+      </div>
     </section>
   );
 }

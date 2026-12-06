@@ -24,8 +24,11 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.getByText('Starting position.', { exact: true }).waitFor();
     assert.equal(await page.locator('#game-board-square-e4 [role=button]').getAttribute('aria-disabled'), 'true');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const nextBefore = await page.getByRole('button', { name: 'Next' }).boundingBox();
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByText('The pawn captures.').waitFor();
+    const nextAfter = await page.getByRole('button', { name: 'Next' }).boundingBox();
+    assert.ok(Math.abs(nextBefore.y - nextAfter.y) <= 1, 'replay controls must remain in place');
     assert.equal(await page.getByRole('button', { name: 'Next' }).isDisabled(), true);
     await page.getByRole('button', { name: 'Previous' }).click();
     await page.getByText('Starting position.', { exact: true }).waitFor();

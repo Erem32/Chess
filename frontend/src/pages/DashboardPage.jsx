@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import ChessBoard from "../components/ChessBoard.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import UiIcon from "../components/UiIcon.jsx";
@@ -27,8 +28,8 @@ const EMPTY_STATS = {
 
 const MATCHMAKING_PENDING_KEY = "matchmaking_pending";
 const LEARNING_LINKS = [
-  { title: "Lessons", description: "Practise rules and tactics", path: "/lessons" },
   { title: "Puzzles", description: "Solve tactical positions", path: "/puzzles" },
+  { title: "Lessons", description: "Practise rules and tactics", path: "/lessons" },
   { title: "Opening", description: "Explore opening guides", path: "/opening" },
   { title: "Examples", description: "See ideas move by move", path: "/examples" }
 ];
@@ -278,19 +279,28 @@ export default function DashboardPage() {
 
   return (
     <section className="dashboard-page">
-      <PageHeader eyebrow="Dashboard" title={user?.username ? `Welcome, ${user.username}` : "Ready for a game"} showBack={false} />
+      <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />
 
       <div className="dashboard-grid">
         <div className="dashboard-main">
           <section className="panel dashboard-card dashboard-play-card">
+            <div className="dashboard-position-preview">
+              {activeGame?.current_fen && <><ChessBoard palette="study" fen={activeGame.current_fen}
+                playerColor={formatPlayerColor(activeGame, user?.id).toLowerCase() === "black" ? "black" : "white"} isInteractive={false} />
+                <span>Position when loaded</span></>}
+            </div>
             <div className="dashboard-section-heading">
               <div>
                 <h2>Play online</h2>
               </div>
             </div>
 
-            <p className="dashboard-play-note muted">{activeGame?.id ? `Active game #${activeGame.id}` : "Play a game with another player."}</p>
-            <div className="dashboard-search-slot">{!activeGame?.id && isWaiting && (
+            <p className="dashboard-play-note muted">{activeGame?.id ? `Active game #${activeGame.id}${activeGame.turn_color === "white" || activeGame.turn_color === "black" ? ` · ${activeGame.turn_color === "white" ? "White" : "Black"} to move` : ""}` : "Play a game with another player."}</p>
+            <div className="dashboard-search-slot">{activeGame?.id ? (
+              <div className="dashboard-callout"><strong>{activeGame.turn_color === "white" || activeGame.turn_color === "black" ? `${activeGame.turn_color === "white" ? "White" : "Black"} to move` : "Game in progress"}</strong><p>You can resume your game.</p></div>
+            ) : !isWaiting ? (
+              <div className="dashboard-callout"><strong>Find a game</strong><p>White moves first.</p></div>
+            ) : (
               <div className="dashboard-searching">
                 <strong>Searching for another player</strong>
                 <p className="muted">Waiting for another player. You can leave the queue at any time.</p>
@@ -318,7 +328,7 @@ export default function DashboardPage() {
           <section className="panel dashboard-card dashboard-learning-card">
             <div className="dashboard-section-heading">
               <div>
-                <h2>Learn &amp; practise</h2>
+                <h2>Study room</h2>
                 <p className="muted">Choose how you want to improve.</p>
               </div>
             </div>
@@ -334,7 +344,7 @@ export default function DashboardPage() {
           <section className="panel dashboard-card dashboard-history-card">
             <div className="dashboard-section-heading">
               <div>
-                <h2>Latest games</h2>
+                <h2>Recent games</h2>
                 <p className="muted">Your newest games from the existing game history.</p>
               </div>
               <button type="button" className="secondary-button" onClick={() => navigate("/history")}>
@@ -385,7 +395,7 @@ export default function DashboardPage() {
           <section className="panel dashboard-card dashboard-stats-panel">
             <div className="dashboard-section-heading">
               <div>
-                <h2>Stats</h2>
+                <h2>Your record</h2>
                 <p className="muted">Based on completed games.</p>
               </div>
             </div>

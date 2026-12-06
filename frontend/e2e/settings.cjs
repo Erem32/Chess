@@ -22,6 +22,10 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
       return route.fulfill({ status: 404 });
     });
     await page.goto(`${baseURL}/settings`);
+    await page.getByRole('button', { name: 'Light', exact: true }).click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    await page.reload();
+    assert.equal(await page.getByRole('button', { name: 'Light', exact: true }).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.getByLabel('Text size').inputValue(), 'normal');
     assert.equal(await page.getByLabel('Show legal-move markers').isChecked(), true);
     const originalSize = await page.locator('h1').evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
@@ -51,6 +55,12 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.locator('[data-square="e4"]').click();
     await page.getByText('Not quite. Try another move.').waitFor();
     assert.deepEqual(moves, ['e2e4', 'e2e4']);
+    await page.goto(`${baseURL}/settings`);
+    const account = page.getByRole('region', { name: 'Account' });
+    await account.getByText('learner').waitFor();
+    await account.getByRole('button', { name: 'Log out' }).click();
+    await page.waitForURL('**/login');
+    assert.equal(await page.evaluate(() => localStorage.getItem('access_token')), null);
     console.log('Settings browser test passed.');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -57,7 +57,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
       await page.getByLabel('Username or email').fill(name);
       await page.getByLabel('Password', { exact: true }).fill('test-password');
       await page.getByRole('button', { name: 'Login', exact: true }).click();
-      await page.getByRole('heading', { name: `Welcome, ${name}` }).waitFor();
+      await page.getByRole('heading', { name: 'Play overview' }).waitFor();
       return page;
     }
     const white = await register(`white${suffix}`);
@@ -74,15 +74,16 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await black.getByRole('button', { name: 'Join matchmaking' }).click();
     await Promise.all([white.waitForURL('**/games/*'), black.waitForURL('**/games/*')]);
     assert.equal(new URL(white.url()).pathname, new URL(black.url()).pathname);
+    await white.getByRole('link', { name: 'Play', exact: true }).waitFor();
     assert.equal(await white.getByRole('link', { name: 'Play', exact: true }).getAttribute('aria-current'), 'page');
     assert.equal(await white.getByLabel('Play a move').count(), 0);
     await white.setViewportSize({ width: 1280, height: 720 });
-    await white.getByText('Your turn.', { exact: true }).waitFor();
+    await white.locator('.desktop-board-feedback').getByText('Your turn.', { exact: true }).waitFor();
     assert.ok(await white.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
     await white.setViewportSize({ width: 1440, height: 900 });
     // Mobile panel choices must expose their selected state to assistive technology.
     await black.setViewportSize({ width: 390, height: 844 });
-    await black.getByText("Waiting for your opponent's move.", { exact: true }).waitFor();
+    await black.locator('.mobile-board-feedback').getByText("Waiting for your opponent's move.", { exact: true }).waitFor();
     assert.ok(await black.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
     await black.setViewportSize({ width: 390, height: 700 });
     assert.ok(await black.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
@@ -107,12 +108,12 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await white.evaluate(() => { window.__rejectMove = true; });
     await white.locator('[data-square="e2"]').click();
     await white.locator('[data-square="e4"]').click();
-    await white.getByText('Move rejected for test').waitFor();
+    await white.locator('.desktop-board-feedback').getByText('Move rejected for test').waitFor();
     await white.waitForFunction(() => document.querySelector('#game-board-square-e2 [role=button]')?.getAttribute('aria-disabled') === 'false');
     await white.evaluate(() => { window.__delayMove = true; });
     await white.locator('[data-square="e2"]').click();
     await white.locator('[data-square="e4"]').click();
-    await white.getByText('Move sent. Waiting for confirmation...').waitFor();
+    await white.locator('.desktop-board-feedback').getByText('Move sent. Waiting for confirmation...').waitFor();
     assert.equal(await white.locator('#game-board-square-g1 [role=button]').getAttribute('aria-disabled'), 'true');
     for (const page of [white, black]) await page.getByText('e4', { exact: true }).first().waitFor();
     assert.equal(await white.locator('#game-board-square-g1 [role=button]').getAttribute('aria-disabled'), 'true');
@@ -141,6 +142,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await white.waitForFunction((oldCount) => window.__socketCount > oldCount, recoveryCount, { timeout: 10000 });
     await white.unroute('**/api/v1/games/*', alterPoll);
     await white.waitForFunction(() => document.querySelector('#game-board-square-g1 [role=button]')?.getAttribute('aria-disabled') === 'false');
+    for (const page of [white, black]) await page.getByRole('navigation', { name: 'Game information' }).getByRole('button', { name: 'Chat' }).click();
     const whiteChat = white.locator('.desktop-game-sidebar .chat-panel').first();
     const blackChat = black.locator('.desktop-game-sidebar .chat-panel').first();
     await whiteChat.getByLabel('Chat message').fill('Good game');
@@ -149,8 +151,9 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     const socketCount = await black.evaluate(() => window.__socketCount);
     await black.evaluate(() => window.__gameSocket.close());
     await black.waitForFunction((oldCount) => window.__socketCount > oldCount, socketCount, { timeout: 10000 });
-    await black.getByText("Waiting for your opponent's move.").first().waitFor();
+    await black.locator('.desktop-board-feedback').getByText("Waiting for your opponent's move.").waitFor();
     await black.reload();
+    await black.getByRole('navigation', { name: 'Game information' }).getByRole('button', { name: 'Chat' }).click();
     await blackChat.getByText('Good game', { exact: false }).waitFor();
     async function move(page, from, to, number) {
       await page.waitForFunction((square) => document.querySelector(`[data-square="${square}"] [role=button]`)?.getAttribute('aria-disabled') === 'false', from);

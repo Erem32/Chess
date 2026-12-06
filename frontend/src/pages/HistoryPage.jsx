@@ -58,6 +58,15 @@ export default function HistoryPage() {
           <h3>No games yet</h3><p className="muted">Your games will appear here after you play.</p>
           <Link to="/dashboard" className="history-empty-link">Find a game <UiIcon name="arrow" /></Link>
         </div> : <div className="history-list" role="region" aria-label="Games" tabIndex={0}>
+          <div className="history-featured">
+            <div><span className="history-featured-label">{games[0].status === "active" || games[0].status === "waiting" ? "Game in progress" : "Latest game"}</span>
+              <h3>Game #{games[0].id}</h3><span>{historyStatus(games[0], user?.id)}</span>
+              <p>Opponent: {historyOpponent(games[0], user?.id)} · {formatPlayerColor(games[0], user?.id, "Color unavailable")}</p></div>
+            <Link to={`/games/${games[0].id}`} aria-label={`${games[0].status === "active" || games[0].status === "waiting" ? "Resume" : "Review"} latest game`}>
+              {games[0].status === "active" || games[0].status === "waiting" ? "Resume game" : "Review game"}
+            </Link>
+          </div>
+          <div className="history-columns" aria-hidden="true"><span>Game</span><span>Result</span><span>Details</span><span /></div>
           {games.map((game) => {
             const color = formatPlayerColor(game, user?.id);
             const opponent = historyOpponent(game, user?.id);

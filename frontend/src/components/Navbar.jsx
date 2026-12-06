@@ -16,8 +16,9 @@ export default function Navbar({ theme, onToggleTheme }) {
     navigate("/login");
   }
 
-  const links = [["/dashboard", "Play"], ["/lessons", "Lessons"], ["/puzzles", "Puzzles"], ["/opening", "Opening"], ["/examples", "Examples"], ["/history", "History"]];
-  const current = location.pathname.startsWith("/games/") ? "Play" : ([...links, ["/settings", "Settings"], ["/login", "Login"], ["/register", "Register"]].find(([path]) => location.pathname === path)?.[1] ?? "");
+  const links = [["/dashboard", "Play"], ["/puzzles", "Study"], ["/history", "History"]];
+  const isStudy = ["/lessons", "/puzzles", "/opening", "/examples"].includes(location.pathname);
+  const current = location.pathname.startsWith("/games/") ? "Play" : isStudy ? "Study" : ([...links, ["/settings", "Settings"], ["/login", "Login"], ["/register", "Register"]].find(([path]) => location.pathname === path)?.[1] ?? "");
   return <header className="navbar">
     <Link to="/dashboard" className="brand" aria-label="szachy2.pl home" onClick={() => setMenuOpen(false)}>
       <span className="brand-mark">szachy</span><span className="brand-accent">2</span><span className="brand-domain">.pl</span>
@@ -31,7 +32,7 @@ export default function Navbar({ theme, onToggleTheme }) {
       onClick={(event) => { if (event.target.closest("a")) setMenuOpen(false); }}>
       <div className="nav-links">
         {token ? links.map(([path, label]) => <NavLink key={path} to={path} className={({ isActive }) =>
-          `nav-link${isActive || (path === "/dashboard" && location.pathname.startsWith("/games/")) ? " is-active" : ""}`} aria-current={path === "/dashboard" && location.pathname.startsWith("/games/") ? "page" : undefined}>{label}</NavLink>) : <>
+          `nav-link${isActive || (path === "/puzzles" && isStudy) || (path === "/dashboard" && location.pathname.startsWith("/games/")) ? " is-active" : ""}`} aria-current={path === "/dashboard" && location.pathname.startsWith("/games/") ? "page" : undefined}>{label}</NavLink>) : <>
           <NavLink className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`} to="/login">Login</NavLink><NavLink className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`} to="/register">Register</NavLink>
         </>}
       </div>

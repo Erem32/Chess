@@ -22,7 +22,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByLabel('Username or email').fill(name);
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.getByRole('heading', { name: `Welcome, ${name}` }).waitFor();
+    await page.getByRole('heading', { name: 'Play overview' }).waitFor();
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const label of ['lessons', 'puzzles', 'opening', 'examples']) {

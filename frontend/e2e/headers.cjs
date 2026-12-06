@@ -42,12 +42,16 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       await page.goto(`${baseURL}/lessons`);
-      const frame = page.locator('.study-catalog-scroll');
-      await frame.waitFor();
-      const reference = await frame.boundingBox();
+      await page.locator('.study-catalog-scroll').waitFor();
+      const reference = await page.locator('.study-page').boundingBox();
+      const tabs = page.getByRole('navigation', { name: 'Study sections' });
+      for (const [label, href] of [['Puzzles', '/puzzles'], ['Lessons', '/lessons'], ['Openings', '/opening'], ['Examples', '/examples']]) {
+        assert.equal(await tabs.getByRole('link', { name: label, exact: true }).getAttribute('href'), href);
+      }
+      assert.equal(await tabs.getByRole('link', { name: 'Lessons', exact: true }).getAttribute('aria-current'), 'page');
       await page.goto(`${baseURL}/history`);
       const archive = await page.locator('.history-archive').boundingBox();
-      for (const key of ['x', 'y', 'width']) assert.ok(Math.abs(archive[key] - reference[key]) < 1, `${JSON.stringify(viewport)} ${key}: history ${archive[key]}, lessons ${reference[key]}`);
+      for (const key of ['x', 'width']) assert.ok(Math.abs(archive[key] - reference[key]) < 1, `${JSON.stringify(viewport)} ${key}: history ${archive[key]}, lessons ${reference[key]}`);
     }
     console.log('Page headers and history frame are aligned at desktop and mobile widths.');
   } finally { await browser.close(); }

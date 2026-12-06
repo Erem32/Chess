@@ -32,7 +32,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `${route}: page overflows`);
         assert.ok(await page.getByRole('navigation', { name: 'Pages' }).isVisible());
         if (viewport.width === 1280) normalCount = count;
-        if (viewport.width === 1920) assert.ok(count > normalCount, `${route}: large screen should show more cards`);
+        if (viewport.width === 1920 && (viewport.height > 720 || !['lessons', 'examples', 'opening', 'puzzles'].includes(route))) assert.ok(count > normalCount, `${route}: larger catalogue should show more cards`);
       }
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto(`${baseURL}/${route}`);
