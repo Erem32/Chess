@@ -85,15 +85,13 @@ export function DrawClaimPanel({ options, selectedMove, onSelect, onClaim, onCan
 }
 
 export function DrawOfferPanel({ drawOfferByUserId, hasPendingDrawOffer, isOwnDrawOffer, playerNamesById }) {
-  if (!hasPendingDrawOffer) return null;
-
   return (
-    <section className="panel draw-offer-panel">
+    <div className="draw-offer-slot">{hasPendingDrawOffer && <section className="panel draw-offer-panel">
       <p className="muted draw-offer-copy">
         {isOwnDrawOffer
           ? "½ Draw offered. Waiting for opponent response."
           : `½ ${playerNamesById[drawOfferByUserId] ?? "Opponent"} offered a draw.`}
       </p>
-    </section>
+    </section>}</div>
   );
 }

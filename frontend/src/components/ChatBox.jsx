@@ -20,14 +20,14 @@ export default function ChatBox({ messages = [], onSend, getAuthorLabel, message
   return (
     <section className="panel chat-panel">
       <h2>Chat</h2>
-      {(canLoadOlder || isOlderPage) && <div>
+      <div className="chat-history-controls">{(canLoadOlder || isOlderPage) && <div>
         {canLoadOlder && <button type="button" className="secondary-button" onClick={onLoadOlder} disabled={isLoadingOlder}>
           {isLoadingOlder ? "Loading..." : "Older messages"}
         </button>}
         {isOlderPage && <button type="button" className="secondary-button" onClick={onShowLatest}>Latest messages</button>}
-      </div>}
-      {historyError && <p className="error" role="alert">{historyError}</p>}
-      {historyExhausted && <p className="muted" role="status">No earlier messages.</p>}
+      </div>}</div>
+      <div className="chat-feedback-slot">{historyError && <p className="error" role="alert">{historyError}</p>}
+      {historyExhausted && <p className="muted" role="status">No earlier messages.</p>}</div>
       <div className="panel-scroll chat-messages" ref={scrollRef}>
         {messages.length === 0 ? (
           <p className="muted">No messages yet.</p>
@@ -44,7 +44,7 @@ export default function ChatBox({ messages = [], onSend, getAuthorLabel, message
         <input aria-label="Chat message" value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Message" disabled={isSending} />
         <button type="submit" disabled={isSending || !message.trim()}>{isSending ? "Sending..." : "Send"}</button>
       </form>
-      {error && <p className="error" role="alert">{error}</p>}
+      <div className="chat-feedback-slot">{error && <p className="error" role="alert">{error}</p>}</div>
     </section>
   );
 }

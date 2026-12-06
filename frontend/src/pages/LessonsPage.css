@@ -161,3 +161,7 @@ button.study-card:hover { border-color: var(--color-link); transform: translateY
 @media (max-width: 700px) and (min-height: 651px) {
   .study-page:not(.study-page--detail) .study-description { min-height: 2.9em; }
 }
+
+/* Feedback has its own scrollable space so messages do not move the controls. */
+.study-feedback-slot { height: 7rem; overflow-y: auto; width: 100%; }
+.study-feedback-slot .study-feedback { margin: 0 0 0.4rem; }

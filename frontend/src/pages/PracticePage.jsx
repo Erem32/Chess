@@ -121,8 +121,9 @@ export default function PracticePage({ title, singular, loadExercises, revealSol
             <span className="study-card-index">{singular} {String(selectedIndex + 1).padStart(2, "0")} / {String(lessons.length).padStart(2, "0")}</span>
             <h2>{singular === "Lesson" ? (selected.title ?? selected.instruction.split(":", 1)[0]) : (PUZZLE_TITLES[selected.id] ?? "Find the move")}</h2>
             <p className="study-instruction">{selected.instruction}</p>
-            {pending && <p className="study-feedback">Checking move...</p>}
-            {feedback && <p className={`study-feedback${complete ? " is-success" : ""}`} role="status">{feedback}</p>}
+            <div className="study-feedback-slot" role="status">
+              {(pending || feedback) && <p className={`study-feedback${complete ? " is-success" : ""}`}>{pending ? "Checking move..." : feedback}</p>}
+            </div>
             <div className="actions study-actions">
               {revealSolution && !complete && <button type="button" className="secondary-button" onClick={reveal} disabled={pending}>Reveal solution</button>}
               {complete && nextExercise && <button type="button" onClick={() => selectLesson(nextExercise)}>Next {singular.toLowerCase()} <UiIcon name="arrow" /></button>}

@@ -12,3 +12,5 @@
 @media (min-width: 701px) and (max-width: 900px) {
   .puzzles-page.study-page--detail .lesson-exercise { grid-template-columns: minmax(0, 52%) minmax(0, 1fr); }
 }
+
+.puzzle-review-slot { height: 12rem; overflow-y: auto; width: 100%; }

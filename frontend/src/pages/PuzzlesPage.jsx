@@ -217,10 +217,12 @@ export default function PuzzlesPage() {
           <span className="study-card-index">Puzzle {selectedIndex + 1} / {catalog.length} · {completedCount} solved</span>
           <h2>{TITLES[selected.id] ?? "Find the move"}</h2>
           <p className="study-instruction">{selected.instruction}{selected.rating != null ? ` Lichess puzzle rating: ${selected.rating}.` : ""}</p>
-          {pending && !feedback && <p className="study-feedback">Checking...</p>}
-          {hint && <p className="study-feedback" role="status">{hint}</p>}
-          {feedback && <p className={`study-feedback${status === "solved" ? " is-success" : ""}`} role="status">{feedback}</p>}
-          {status === "revealed" && review && <section className="puzzle-review" aria-label="Solution replay">
+          <div className="study-feedback-slot" role="status">
+            {pending && !feedback && <p className="study-feedback">Checking...</p>}
+            {hint && <p className="study-feedback">{hint}</p>}
+            {feedback && <p className={`study-feedback${status === "solved" ? " is-success" : ""}`}>{feedback}</p>}
+          </div>
+          <div className="puzzle-review-slot">{status === "revealed" && review && <section className="puzzle-review" aria-label="Solution replay">
             <span className="study-card-index">Solution · Step {reviewStep} / {review.steps.length - 1}</span>
             <p className="guide-move" aria-live="polite">{reviewMove ? `${reviewColor}: ${reviewMove}` : "Starting position"}</p>
             {reviewStep === review.steps.length - 1 && review.explanation && <p className="study-instruction">{review.explanation}</p>}
@@ -228,7 +230,7 @@ export default function PuzzlesPage() {
               <button type="button" className="secondary-button" disabled={reviewStep === 0} onClick={() => changeReviewStep(reviewStep - 1)}><UiIcon name="back" /> Previous move</button>
               <button type="button" disabled={reviewStep === review.steps.length - 1} onClick={() => changeReviewStep(reviewStep + 1)}>Next move <UiIcon name="arrow" /></button>
             </div>
-          </section>}
+          </section>}</div>
           <div className="actions study-actions">
             {status === "playing" && <><button type="button" className="secondary-button" onClick={showHint} disabled={pending}>Hint</button>
               <button type="button" className="secondary-button" onClick={reveal} disabled={pending}>Reveal solution</button></>}

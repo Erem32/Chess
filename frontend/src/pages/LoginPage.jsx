@@ -42,9 +42,9 @@ export default function LoginPage() {
   return (
     <section className="auth-page">
       <PageHeader eyebrow="Online chess" title="Login" description="Welcome back. Your next game awaits." showBack={false} />
-      {location.state?.registrationComplete && (
-        <p className="auth-notice" role="status">Account created. You can now log in.</p>
-      )}
+      <div className="auth-feedback" role="status">
+        {location.state?.registrationComplete && <p className="auth-notice">Account created. You can now log in.</p>}
+      </div>
       <form onSubmit={handleSubmit} className="form-card" aria-busy={isSubmitting}>
         <div className="auth-field">
           <label htmlFor="login-identity">Username or email</label>
@@ -54,7 +54,7 @@ export default function LoginPage() {
           <label htmlFor="login-password">Password</label>
           <input id="login-password" name="password" type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </div>
-        {error && <p className="error auth-error" role="alert">{error}</p>}
+        <div className="auth-feedback" role="alert">{error && <p className="error auth-error">{error}</p>}</div>
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Logging in..." : "Login"}</button>
       </form>
       <p className="auth-footer">New here? <Link to="/register">Create an account</Link></p>

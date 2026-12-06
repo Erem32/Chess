@@ -42,7 +42,7 @@ export default function RegisterPage() {
           <label htmlFor="register-password">Password</label>
           <input id="register-password" name="password" type="password" autoComplete="new-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </div>
-        {error && <p className="error auth-error" role="alert">{error}</p>}
+        <div className="auth-feedback" role="alert">{error && <p className="error auth-error">{error}</p>}</div>
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Creating account..." : "Register"}</button>
       </form>
       <p className="auth-footer">Already have an account? <Link to="/login">Login</Link></p>

@@ -290,12 +290,12 @@ export default function DashboardPage() {
             </div>
 
             <p className="dashboard-play-note muted">{activeGame?.id ? `Active game #${activeGame.id}` : "Play a game with another player."}</p>
-            {!activeGame?.id && isWaiting && (
+            <div className="dashboard-search-slot">{!activeGame?.id && isWaiting && (
               <div className="dashboard-searching">
                 <strong>Searching for another player</strong>
                 <p className="muted">Waiting for another player. You can leave the queue at any time.</p>
               </div>
-            )}
+            )}</div>
 
             <div className="actions dashboard-actions">
               {activeGame?.id ? <>
@@ -305,12 +305,14 @@ export default function DashboardPage() {
                 <button type="button" onClick={handleJoinQueue} disabled={checkingActiveGame || isJoining || isWaiting}>
                   {isJoining ? "Joining..." : isWaiting ? "Searching..." : "Join matchmaking"}
                 </button>
-                {isWaiting && <button type="button" className="secondary-button" onClick={handleLeaveQueue}>Leave queue</button>}
+                <button type="button" className="secondary-button" onClick={handleLeaveQueue} aria-hidden={!isWaiting} tabIndex={isWaiting ? undefined : -1} style={{ visibility: isWaiting ? "visible" : "hidden" }}>Leave queue</button>
                 <button type="button" className="secondary-button" onClick={handleCheckStatus} disabled={checkingActiveGame}>Check status</button>
               </>}
             </div>
-            {status && !(isWaiting && status === "Waiting for another player") && <p className="dashboard-status">{status}</p>}
-            {error && <p className="error">{error}</p>}
+            <div className="dashboard-feedback-slot" role="status">
+              {status && !(isWaiting && status === "Waiting for another player") && <p className="dashboard-status">{status}</p>}
+              {error && <p className="error">{error}</p>}
+            </div>
           </section>
 
           <section className="panel dashboard-card dashboard-learning-card">

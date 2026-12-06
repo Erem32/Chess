@@ -35,6 +35,7 @@ export default function GamePage() {
   const pendingChatRef = useRef(null);
   const pendingMoveRef = useRef(null);
   const [movePending, setMovePending] = useState(false);
+  const [resultDismissed, setResultDismissed] = useState(false);
   if (!pendingChatRef.current) pendingChatRef.current = createPendingChat();
   const currentGameRef = useRef(gameId);
   currentGameRef.current = gameId;
@@ -377,10 +378,11 @@ export default function GamePage() {
         />
       </aside>
       <div className="game-board-column">
-        {isGameOver && (
-          <section className="game-over-panel">
+        {isGameOver && !resultDismissed && (
+          <section className="game-over-panel" role="dialog" aria-label="Game over">
             <h2>Game over</h2>
             <p>{formatGameResult(game)}</p>
+            <button type="button" className="secondary-button" onClick={() => setResultDismissed(true)}>View board</button>
             <button type="button" onClick={() => navigate("/dashboard")}>
               Back to dashboard
             </button>
