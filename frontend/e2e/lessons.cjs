@@ -41,8 +41,16 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.getByRole('button', { name: 'Retry loading' }).click();
     await page.getByRole('button', { name: 'Lesson 1: Test move' }).click();
     const move = async (from, to) => { await page.locator(`[data-square="${from}"]`).click(); await page.locator(`[data-square="${to}"]`).click(); };
+    const boardBefore = await page.locator('.board-wrap').boundingBox();
+    const retryBefore = await page.getByRole('button', { name: 'Retry' }).boundingBox();
     await move('e2', 'e5');
     await page.getByText('That move is not legal.').waitFor();
+    for (const [label, before, after] of [
+      ['board', boardBefore, await page.locator('.board-wrap').boundingBox()],
+      ['retry', retryBefore, await page.getByRole('button', { name: 'Retry' }).boundingBox()]
+    ]) {
+      assert.ok(Math.abs(before.x - after.x) <= 1 && Math.abs(before.y - after.y) <= 1, `${label} moved when feedback appeared`);
+    }
     await move('d2', 'd4');
     await page.getByText('Not quite. Try another move.').waitFor();
     await move('e2', 'e4');
