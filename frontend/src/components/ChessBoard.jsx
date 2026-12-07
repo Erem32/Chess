@@ -25,9 +25,18 @@ const FIREFOX_SAFE_PIECES = Object.fromEntries(
   ])
 );
 
-export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic" }) {
+export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false }) {
   const { moveGuidance } = useSettings();
   const boardRef = useRef(null);
+  const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1181px)").matches);
+  useEffect(() => {
+    if (!outerCoordinates) return undefined;
+    const media = window.matchMedia("(min-width: 1181px)");
+    const update = () => setDesktopCoordinates(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [outerCoordinates]);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [promotion, setPromotion] = useState(null);
   const isChoosingPromotion = Boolean(promotion && promotion.fen === fen && promotion.playerColor === playerColor && isInteractive);
@@ -108,6 +117,7 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
         options={{
           id: "game-board",
           position: fen,
+          showNotation: !desktopCoordinates,
           pieces: FIREFOX_SAFE_PIECES,
           ...(palette === "study" ? { lightSquareStyle: { backgroundColor: "#edf0d5" }, darkSquareStyle: { backgroundColor: "#91ae89" } } : {}),
           boardOrientation: playerColor === "black" ? "black" : "white",
@@ -127,6 +137,10 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
           }
         }}
       />
+      {desktopCoordinates && <>
+        <div className="board-coordinate-ranks" aria-hidden="true">{(playerColor === "black" ? "12345678" : "87654321").split("").map((rank) => <span key={rank}>{rank}</span>)}</div>
+        <div className="board-coordinate-files" aria-hidden="true">{(playerColor === "black" ? "hgfedcba" : "abcdefgh").split("").map((file) => <span key={file}>{file}</span>)}</div>
+      </>}
       {isChoosingPromotion && (
         <section className="promotion-picker" role="group" aria-labelledby="promotion-title" onKeyDown={(event) => {
           if (event.key === "Escape") cancelPromotion();

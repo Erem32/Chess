@@ -21,7 +21,7 @@ export default function Navbar({ theme, onToggleTheme }) {
   const current = location.pathname.startsWith("/games/") ? "Play" : isStudy ? "Study" : ([...links, ["/settings", "Settings"], ["/login", "Login"], ["/register", "Register"]].find(([path]) => location.pathname === path)?.[1] ?? "");
   return <header className="navbar">
     <Link to="/dashboard" className="brand" aria-label="szachy2.pl home" onClick={() => setMenuOpen(false)}>
-      <span className="brand-mark">szachy</span><span className="brand-accent">2</span><span className="brand-domain">.pl</span>
+      <span className="brand-icon" aria-hidden="true"><i /><i /></span><span className="brand-mark">szachy</span><span className="brand-accent">2</span><span className="brand-domain">.pl</span>
     </Link>
     <span className="nav-current" aria-hidden="true">{current}</span>
     <button type="button" className="secondary-button nav-menu-toggle" aria-expanded={menuOpen}
@@ -36,13 +36,18 @@ export default function Navbar({ theme, onToggleTheme }) {
           <NavLink className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`} to="/login">Login</NavLink><NavLink className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`} to="/register">Register</NavLink>
         </>}
       </div>
-      <div className="nav-tools">
+      <div className={`nav-tools${token ? " has-account" : ""}`}>
         <button type="button" className="theme-toggle" onClick={onToggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} aria-pressed={theme === "light"}>
           <span className="theme-icon" aria-hidden="true">◐</span><span className="theme-track" aria-hidden="true"><span className={`theme-thumb ${theme === "light" ? "is-light" : ""}`} /></span><span className="theme-icon" aria-hidden="true">○</span>
         </button>
-        <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? " is-active" : ""}`}>Settings</NavLink>
-        {token && <><span className="nav-user">{user?.username}</span><button type="button" className="secondary-button nav-logout" onClick={handleLogout}>Logout</button></>}
+        <NavLink to="/settings" className={({ isActive }) => `nav-link nav-direct-settings${isActive ? " is-active" : ""}`}>Settings</NavLink>
+        {token && <><span className="nav-user">{user?.username}</span><button type="button" className="secondary-button nav-logout" onClick={handleLogout}>Logout</button>
+          <details className="nav-account" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
+            <summary><span className="nav-avatar" aria-hidden="true">{(user?.username ?? "?").slice(0, 3).toUpperCase()}</span><span>{user?.username ?? "Account"}</span><span aria-hidden="true">›</span></summary>
+            <div className="nav-account-menu"><span>{user?.username ?? "Account"}</span><Link to="/settings" onClick={(event) => { event.currentTarget.closest("details").open = false; }}>Settings</Link>
+              <button type="button" onClick={handleLogout}>Log out</button></div>
+          </details></>}
       </div>
     </nav>
   </header>;

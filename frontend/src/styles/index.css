@@ -1118,9 +1118,9 @@ input {
 .game-board-column .board-wrap { background: #193f31; border: 0.6rem solid #193f31; border-radius: 0.55rem; }
 
 .match-preview { margin: 0 auto; max-width: 1000px; }
-.match-preview-card { background: #193f31; border-radius: 12px; color: #fff; padding: clamp(1.5rem, 5vw, 4rem); }
+.match-preview-card { align-items: center; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) minmax(200px, 365px); background: #193f31; border-radius: 12px; color: #fff; padding: clamp(1.5rem, 5vw, 4rem); }
 .match-preview-card h2 { color: #fff; font-family: Georgia, serif; font-size: 2rem; font-weight: 400; }
-.match-preview-card span { color: #d3eb91; font-size: 0.8rem; text-transform: uppercase; }
+.match-preview-copy > span { color: #d3eb91; font-size: 0.8rem; text-transform: uppercase; }
 .match-preview-card button { margin: 0.25rem 0; }
 
 /* Account screens pair the form with a decorative chess illustration. */
@@ -1211,3 +1211,78 @@ input {
 .desktop-board-feedback.is-result { color: #f7faef; }
 @media (max-width: 1180px) { .mobile-board-feedback { height: 4.5rem; overflow-y: auto; } }
 @media (max-width: 1180px) { .mobile-board-feedback { height: 3rem; } }
+
+/* Desktop game room: board and information panels follow the prototype. */
+@media (min-width: 1181px) {
+  .game-layout { grid-template-columns: minmax(0, min(670px, max(300px, calc(100dvh - 160px)))) minmax(350px, 620px); gap: 1rem 1.5rem; }
+  .game-board-shell { max-width: none; padding: 1rem clamp(0.75rem, 3.5vw, 3rem); width: 100%; }
+  .game-board-shell .board-wrap, .game-board-shell .loading-board { max-width: none; }
+  .game-board-player { height: 2rem; }
+  .desktop-board-feedback { height: 8.25rem; padding: 1.2rem 1.5rem; }
+  .desktop-board-feedback p { color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; font-weight: 400; margin: 0.8rem 0 0; }
+  .desktop-board-feedback .error { color: #ffd2cb; font-family: inherit; font-size: 1rem; }
+  .game-status-label { color: #d3eb91; display: block; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .game-information-panel { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 10px; display: flex; flex-direction: column; height: clamp(180px, 31vh, 332px); min-height: 0; padding: 1rem 1.5rem; }
+  .game-desktop-tabs { border-bottom: 1px solid var(--color-border); flex: 0 0 auto; }
+  .game-desktop-tabs button { background: transparent; border-radius: 0; color: var(--color-text-muted); padding: 0.35rem 0.45rem 0.75rem; }
+  .game-information-panel > div:not([hidden]) { flex: 1 1 0; min-height: 0; }
+  .desktop-game-sidebar .game-information-panel .chat-panel, .desktop-game-sidebar .game-information-panel .move-panel { background: transparent; border: 0; height: 100%; padding: 0; }
+  .desktop-game-sidebar .game-information-panel .chat-panel h2, .desktop-game-sidebar .game-information-panel .move-panel h2 { display: none; }
+  .desktop-game-sidebar .button-panel { padding: 1rem 1.5rem; }
+  .desktop-game-sidebar .game-action-slot .secondary-button { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-strong); }
+  .desktop-game-sidebar .game-action-slot .danger-button { background: transparent; border: 1px solid #c88378; color: var(--color-danger); }
+}
+.game-actions-note { color: var(--color-text-muted); font-size: 0.8rem; margin: 0.65rem 0 0; }
+
+/* Desktop account menu and brand mark from the redesign. */
+.brand { align-items: center; gap: 0; }
+.brand-icon { align-items: flex-start; background: #193f31; border-radius: 6px; display: inline-flex; height: 2rem; margin-right: 0.6rem; padding: 0.35rem; position: relative; width: 2rem; }
+.brand-icon i { background: #d3eb91; height: 0.55rem; width: 0.55rem; }
+.brand-icon i + i { bottom: 0.35rem; position: absolute; right: 0.35rem; }
+.brand-mark, .brand-accent, .brand-domain { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.nav-account { display: none; }
+@media (min-width: 1101px) {
+  .nav-tools.has-account > .nav-user, .nav-tools.has-account > .nav-logout, .nav-tools.has-account > .nav-direct-settings { display: none; }
+  .nav-account { display: block; position: relative; }
+  .nav-account summary { align-items: center; color: var(--color-text-strong); cursor: pointer; display: flex; font-weight: 600; gap: 0.55rem; list-style: none; }
+  .nav-account summary::-webkit-details-marker { display: none; }
+  .nav-avatar { align-items: center; background: #193f31; border-radius: 50%; color: #fff; display: flex; font-size: 0.7rem; height: 2.4rem; justify-content: center; width: 2.4rem; }
+  .nav-account-menu { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 8px 24px #0003; display: grid; min-width: 12rem; padding: 0.4rem; position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 20; }
+  .nav-account-menu > span, .nav-account-menu a, .nav-account-menu button { color: var(--color-text-primary); font-size: 0.9rem; padding: 0.6rem; text-align: left; }
+  .nav-account-menu button { background: transparent; }
+  .nav-account-menu > span { border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); }
+}
+@media (min-width: 1181px) and (min-height: 781px) {
+  .game-room-heading { padding-top: 0.6rem; }
+  .game-room-heading h1 { font-size: 2.5rem; }
+}
+
+@media (min-width: 1181px) { .desktop-board-feedback.is-result h2 { color: #d3eb91; font-weight: 400; } }
+@media (min-width: 1181px) and (max-height: 780px) {
+  .game-layout { grid-template-columns: minmax(0, min(670px, max(300px, calc(100dvh - 195px)))) minmax(350px, 620px); row-gap: 0.4rem; }
+}
+@media (max-width: 1180px) { .game-actions-note { display: none; } }
+
+.confirmation-dialog { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 10px; box-shadow: 0 16px 48px #0005; color: var(--color-text-primary); max-width: min(90vw, 28rem); padding: 1.5rem; }
+.confirmation-dialog::backdrop { background: #10251ba8; }
+.confirmation-dialog h2 { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; font-weight: 400; margin: 0 0 0.75rem; }
+.confirmation-dialog p { line-height: 1.5; margin: 0 0 1.25rem; }
+.confirmation-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.confirmation-actions .danger-button { background: transparent; border: 1px solid #c88378; color: var(--color-danger); }
+
+/* Decorative board is illustrative and never represents a saved game. */
+.decorative-chessboard { aspect-ratio: 1; background: conic-gradient(#91ae89 25%, #edf0d5 0 50%, #91ae89 0 75%, #edf0d5 0) 0 0 / 25% 25%; color: #173c2e; display: grid; font-size: clamp(1.3rem, 3vw, 2.4rem); grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); line-height: 1; text-align: center; }
+.decorative-chessboard span { align-self: center; }
+
+/* Coordinates sit outside the desktop game board, as in the Play design. */
+@media (min-width: 1181px) {
+  .game-board-shell { padding-left: clamp(2rem, 4.25vw, 3.75rem); padding-right: clamp(2rem, 4.25vw, 3.75rem); }
+  .game-board-shell .board-wrap { margin-bottom: 1rem; }
+  .board-coordinate-ranks { bottom: 0; color: #b7cfc0; display: grid; font-size: 0.75rem; grid-template-rows: repeat(8, 1fr); left: -1.5rem; position: absolute; text-align: center; top: 0; width: 1rem; }
+  .board-coordinate-ranks span { align-self: center; }
+  .board-coordinate-files { bottom: -1rem; color: #b7cfc0; display: grid; font-size: 0.75rem; grid-template-columns: repeat(8, 1fr); left: 0; line-height: 1rem; position: absolute; right: 0; text-align: center; }
+  .game-board-player strong { align-items: center; display: flex; gap: 0.6rem; }
+  .game-board-player strong::before { background: #0e2d22; border-radius: 50%; content: ""; flex: 0 0 1rem; height: 1rem; }
+  .game-board-player strong.is-white::before { background: #f7faef; }
+  .game-actions-note { height: 2.4rem; overflow-y: auto; }
+}

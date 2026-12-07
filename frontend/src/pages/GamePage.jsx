@@ -12,6 +12,7 @@ import ChessBoard from "../components/ChessBoard.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import { DrawClaimPanel, DrawOfferPanel, GameActionPanel, PlayerSummaryPanel } from "../components/GamePanels.jsx";
 import MoveHistory from "../components/MoveHistory.jsx";
+import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useGamePolling } from "../features/game/useGamePolling.js";
 import { useChatHistory } from "../features/game/useChatHistory.js";
@@ -55,6 +56,7 @@ export default function GamePage() {
   if (!reconnectSchedulerRef.current) {
     reconnectSchedulerRef.current = createReconnectScheduler(() => setSocketAttempt((current) => current + 1));
   }
+  const [confirmResign, setConfirmResign] = useState(false);
   const [mobilePanel, setMobilePanel] = useState("players");
   const [desktopPanel, setDesktopPanel] = useState("moves");
   const { options: claimOptions, selectedMove: claimMove, setSelectedMove: setClaimMove, busy: claimBusy, checkClaim: handleCheckClaim, claimDraw: handleClaimDraw, closeClaim } = useDrawClaims({ gameId, fen, gameStatus: game?.status, revisionRef, setGame, setError, setInfo });
@@ -314,7 +316,6 @@ export default function GamePage() {
   }
 
   async function handleResign() {
-    if (!window.confirm("Resign this game? Your opponent will win.")) return;
     setError("");
     try {
       const data = await resignGame(gameId);
@@ -361,16 +362,17 @@ export default function GamePage() {
 
   return (
     <section className="game-layout">
+      {confirmResign && <ConfirmationDialog title="Resign this game?" description="Your opponent will win. You can review this game in History." confirmLabel="Resign game" onConfirm={handleResign} onDismiss={() => setConfirmResign(false)} />}
       <header className="game-room-heading">
         <span>Play / Game room</span>
         <h1>Game #{gameId}</h1>
       </header>
       <div className="game-board-column">
         <div className="game-board-shell">
-          <div className="game-board-player"><strong>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" fen={fen} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
+          <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" outerCoordinates fen={fen} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
-          <div className="game-board-player"><strong>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
+          <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
         {game && <CapturedPiecesPanel fen={fen} playerColor={playerColor} />}
         <section className={`panel board-feedback-panel mobile-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
@@ -428,7 +430,7 @@ export default function GamePage() {
                 onAcceptDraw={handleAcceptDraw}
                 onDeclineDraw={handleDeclineDraw}
                 onOfferDraw={handleOfferDraw}
-                onResign={handleResign}
+                onResign={() => setConfirmResign(true)}
               />
               {claimOptions && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
               <DrawOfferPanel
@@ -462,6 +464,7 @@ export default function GamePage() {
       </div>
       <aside className="game-side-column desktop-game-sidebar">
         <section className={`panel board-feedback-panel desktop-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
+          {!isGameOver && <span className="game-status-label">Game in progress</span>}
           {isGameOver ? (
             <><h2>Game over</h2><p>{formatGameResult(game)}</p></>
           ) : feedback ? (
@@ -473,7 +476,7 @@ export default function GamePage() {
             <button type="button" onClick={() => setLoadAttempt((current) => current + 1)}>Retry loading game</button>
           )}
         </section>
-        <PlayerSummaryPanel playerSummary={playerSummary} />
+        <div className="game-information-panel">
         <nav className="game-desktop-tabs" aria-label="Game information">
           <button type="button" className="secondary-button" aria-pressed={desktopPanel === "moves"} onClick={() => setDesktopPanel("moves")}>Moves</button>
           <button type="button" className="secondary-button" aria-pressed={desktopPanel === "chat"} onClick={() => setDesktopPanel("chat")}>Chat</button>
@@ -497,6 +500,7 @@ export default function GamePage() {
           getAuthorLabel={(message) => playerNamesById[message.user_id] ?? resolvePlayerChatLabel(game, message.user_id)}
         />
         </div>
+        </div>
         <GameActionPanel
           isGameOver={isGameOver}
           onBack={() => navigate("/dashboard")}
@@ -507,18 +511,14 @@ export default function GamePage() {
           onCheckClaim={handleCheckClaim}
           canOfferDraw={canOfferDraw}
           canRespondToDraw={canRespondToDraw}
+          drawOfferMessage={hasPendingDrawOffer ? (isOwnDrawOffer ? "Draw offered. Waiting for your opponent." : `${playerNamesById[drawOfferByUserId] ?? "Opponent"} offered a draw.`) : ""}
           onAcceptDraw={handleAcceptDraw}
           onDeclineDraw={handleDeclineDraw}
           onOfferDraw={handleOfferDraw}
-          onResign={handleResign}
+          onResign={() => setConfirmResign(true)}
         />
         {claimOptions && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
-        <DrawOfferPanel
-          drawOfferByUserId={drawOfferByUserId}
-          hasPendingDrawOffer={hasPendingDrawOffer}
-          isOwnDrawOffer={isOwnDrawOffer}
-          playerNamesById={playerNamesById}
-        />
+
       </aside>
     </section>
   );

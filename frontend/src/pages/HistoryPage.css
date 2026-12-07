@@ -68,3 +68,52 @@
 @media (max-width: 480px) { .history-featured { margin: 0.75rem; } }
 
 .history-featured p { color: #dceade; margin: 0.35rem 0 0; overflow-wrap: anywhere; }
+
+@media (min-width: 1100px) {
+  .app-shell .history-page { max-width: 1312px; }
+  .history-page .study-header h1 { font-size: 3rem; }
+}
+
+/* Separate the featured game and the archive while keeping one scroll region. */
+.history-archive:has(.history-table-shell) { background: transparent; border: 0; border-radius: 0; }
+.history-archive .history-featured { margin: 0 0 1rem; }
+.history-table-shell { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+
+/* Desktop history uses the featured game and five-column archive from the reference. */
+.history-game-date small { display: block; }
+.history-desktop-column { display: none; }
+.history-empty-icon span + span { display: none; }
+@media (min-width: 1100px) {
+  .history-page .study-navigation, .history-page .study-eyebrow { display: none; }
+  .history-page .study-header { margin: 1.1rem 0 2.8rem; }
+  .history-page .study-header h1 { font-size: 3.25rem; }
+  .history-page .study-description { font-size: 1.1rem; }
+  .history-archive:has(.history-empty) > .history-archive-header { display: none; }
+  .history-empty { gap: 1.25rem; }
+  .history-empty-icon { background: var(--color-bg-surface-muted); border-radius: 9px; font-size: 4.5rem; gap: 1.2rem; height: 9.8rem; width: 19.5rem; }
+  .history-empty-icon span + span { display: inline; }
+  .history-empty h3 { font-family: Georgia, "Times New Roman", serif; font-size: 2.5rem; font-weight: 400; }
+  .history-empty p { font-size: 1.15rem; }
+  .history-empty-link { background: #193f31; border-radius: 6px; color: #fff; justify-content: center; margin-top: 1rem; min-width: 13rem; padding: 0.85rem 1rem; }
+  .history-empty-link svg { display: none; }
+  .history-archive .history-featured { min-height: 9.5rem; padding: 1.5rem 1.85rem; margin-bottom: 1.7rem; }
+  .history-featured > div { align-items: center; display: grid; flex: 1 1 auto; gap: 1rem 2rem; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); }
+  .history-featured-label { grid-column: 1 / -1; }
+  .history-featured h3 { font-size: 2rem; margin: 0; }
+  .history-featured p { color: #f7faef; margin: 0; }
+  .history-featured-result { display: none; }
+  .history-featured a { min-width: 12.8rem; padding: 0.95rem; text-align: center; }
+  .history-archive-header { border: 0; padding: 1.3rem 1.6rem 0.7rem; }
+  .history-archive-header h2 { font-size: 2rem; }
+  .history-columns, .history-archive .history-row { gap: 1rem; grid-template-columns: minmax(75px, 0.8fr) minmax(120px, 1.1fr) minmax(120px, 0.95fr) minmax(75px, 0.65fr) minmax(160px, 1.1fr) 2rem; padding-left: 1.6rem; padding-right: 1.6rem; }
+  .history-columns { margin: 0 1.6rem; padding: 1rem 0; }
+  .history-desktop-column { display: block; }
+  .history-compact-column, .history-game-icon { display: none; }
+  .history-game-main, .history-game-details { display: contents; }
+  .history-opponent, .history-game-side, .history-game-date { color: var(--color-text-primary); font-size: 1rem; }
+  .history-game-date small { color: var(--color-text-muted); font-size: 0.75rem; }
+  .history-archive .history-status { background: var(--color-bg-surface-muted); border-radius: 5px; justify-self: start; padding: 0.35rem 0.6rem; }
+  .history-open { font-size: 0; justify-self: end; }
+  .history-open svg { height: 18px; width: 18px; }
+  .history-archive .history-row { min-height: 6.5rem; }
+}

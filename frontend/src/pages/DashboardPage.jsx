@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import ChessBoard from "../components/ChessBoard.jsx";
+import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
+import DecorativeChessboard from "../components/DecorativeChessboard.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import UiIcon from "../components/UiIcon.jsx";
@@ -59,11 +61,21 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [isJoining, setIsJoining] = useState(false);
   const [isWaiting, setIsWaiting] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [desktopQueue, setDesktopQueue] = useState(() => window.matchMedia("(min-width: 1100px)").matches);
   const [activeGame, setActiveGame] = useState(null);
+  const [confirmAbort, setConfirmAbort] = useState(false);
   const [checkingActiveGame, setCheckingActiveGame] = useState(true);
   const [recentGames, setRecentGames] = useState(null);
   const [historyError, setHistoryError] = useState("");
   const matchmakingRevision = useRef(0);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1100px)");
+    const update = (event) => setDesktopQueue(event.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -232,7 +244,9 @@ export default function DashboardPage() {
   }
 
   async function handleLeaveQueue() {
+    if (isLeaving) return;
     matchmakingRevision.current += 1;
+    setIsLeaving(true);
     setError("");
     try {
       const data = await leaveMatchmaking();
@@ -241,11 +255,12 @@ export default function DashboardPage() {
       setStatus(data?.message ?? "Left matchmaking");
     } catch (err) {
       setError(err.message);
+    } finally {
+      setIsLeaving(false);
     }
   }
 
   async function handleEndActiveGame() {
-    if (!window.confirm("Abort this game? This is only allowed before the first move and will not count as a result. After a move, open the game to resign.")) return;
     setError("");
     try {
       const data = await abortMyActiveGames();
@@ -263,12 +278,14 @@ export default function DashboardPage() {
     }
   }
 
+  const showDesktopQueue = desktopQueue && isWaiting && !activeGame?.id;
   const totalGames = Number(stats?.games_played ?? 0);
   const wins = Number(stats?.wins ?? 0);
   const losses = Number(stats?.losses ?? 0);
   const draws = Number(stats?.draws ?? 0);
   const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
   const latestGames = recentGames?.slice(0, 5) ?? [];
+  const activeColor = formatPlayerColor(activeGame, user?.id, "");
   const statCards = [
     { label: "Games played", value: totalGames },
     { label: "Wins", value: wins },
@@ -279,27 +296,40 @@ export default function DashboardPage() {
 
   return (
     <section className="dashboard-page">
+      {confirmAbort && <ConfirmationDialog title="Abort this game?" description="Aborting is allowed only before the first move and does not count as a result. After a move, open the game to resign." confirmLabel="Abort game" onConfirm={handleEndActiveGame} onDismiss={() => setConfirmAbort(false)} />}
       <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />
 
-      <div className="dashboard-grid">
+      {showDesktopQueue && <section className="desktop-matchmaking" aria-label="Matchmaking">
+        <div className="desktop-matchmaking-inner">
+          <h1>Find a game</h1>
+          <div className="desktop-matchmaking-card">
+            <div className="desktop-matchmaking-copy"><span>Matchmaking</span><h2>Finding an opponent…</h2>
+              <p>Waiting for another player to join.</p>
+              <div className="desktop-matchmaking-error" role="status">{error}</div>
+              <button type="button" className="secondary-button" aria-label="Leave queue" onClick={handleLeaveQueue} disabled={isLeaving}>{isLeaving ? "Cancelling..." : "Cancel search"}</button>
+            </div>
+            <DecorativeChessboard />
+          </div>
+        </div>
+      </section>}
+      <div className="dashboard-grid" inert={showDesktopQueue || undefined} aria-hidden={showDesktopQueue || undefined}>
         <div className="dashboard-main">
           <section className="panel dashboard-card dashboard-play-card">
             <div className="dashboard-position-preview">
-              {activeGame?.current_fen && <><ChessBoard palette="study" fen={activeGame.current_fen}
+              {activeGame?.current_fen ? <><ChessBoard palette="study" fen={activeGame.current_fen}
                 playerColor={formatPlayerColor(activeGame, user?.id).toLowerCase() === "black" ? "black" : "white"} isInteractive={false} />
-                <span>Position when loaded</span></>}
+                <span>Position when loaded</span></> : !activeGame?.id && <div aria-hidden="true"><ChessBoard palette="study" fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" playerColor="white" isInteractive={false} /></div>}
             </div>
             <div className="dashboard-section-heading">
               <div>
-                <h2>Play online</h2>
+                <h2>{activeGame?.id ? "Game in progress" : "Play online"}</h2>
               </div>
             </div>
 
-            <p className="dashboard-play-note muted">{activeGame?.id ? `Active game #${activeGame.id}${activeGame.turn_color === "white" || activeGame.turn_color === "black" ? ` · ${activeGame.turn_color === "white" ? "White" : "Black"} to move` : ""}` : "Play a game with another player."}</p>
             <div className="dashboard-search-slot">{activeGame?.id ? (
-              <div className="dashboard-callout"><strong>{activeGame.turn_color === "white" || activeGame.turn_color === "black" ? `${activeGame.turn_color === "white" ? "White" : "Black"} to move` : "Game in progress"}</strong><p>You can resume your game.</p></div>
+              <div className="dashboard-callout"><strong>{activeGame.turn_color === "white" || activeGame.turn_color === "black" ? `${activeGame.turn_color === "white" ? "White" : "Black"} to move` : "Game in progress"}</strong><p className="dashboard-play-note">{`Active game #${activeGame.id}${activeColor ? ` · You play ${activeColor}` : ""}`}</p></div>
             ) : !isWaiting ? (
-              <div className="dashboard-callout"><strong>Find a game</strong><p>White moves first.</p></div>
+              <div className="dashboard-callout"><strong>Find a game</strong><p className="dashboard-play-note">Play a game with another player.</p><p>White moves first.</p></div>
             ) : (
               <div className="dashboard-searching">
                 <strong>Searching for another player</strong>
@@ -310,12 +340,18 @@ export default function DashboardPage() {
             <div className="actions dashboard-actions">
               {activeGame?.id ? <>
                 <button type="button" onClick={() => navigate(`/games/${activeGame.id}`)}>Resume game</button>
-                <button type="button" className="danger-button" onClick={handleEndActiveGame}>Abort game</button>
+                <details className="dashboard-game-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}>
+                  <summary>Game actions</summary>
+                  <div className="dashboard-game-menu-items">
+                    <button type="button" onClick={() => navigate(`/games/${activeGame.id}`)}>Open game</button>
+                    <button type="button" onClick={() => setConfirmAbort(true)}>Abort game</button>
+                  </div>
+                </details>
               </> : <>
                 <button type="button" onClick={handleJoinQueue} disabled={checkingActiveGame || isJoining || isWaiting}>
                   {isJoining ? "Joining..." : isWaiting ? "Searching..." : "Join matchmaking"}
                 </button>
-                <button type="button" className="secondary-button" onClick={handleLeaveQueue} aria-hidden={!isWaiting} tabIndex={isWaiting ? undefined : -1} style={{ visibility: isWaiting ? "visible" : "hidden" }}>Leave queue</button>
+                <button type="button" className="secondary-button" onClick={handleLeaveQueue} disabled={isLeaving} aria-hidden={!isWaiting} tabIndex={isWaiting ? undefined : -1} style={{ visibility: isWaiting ? "visible" : "hidden" }}>Leave queue</button>
                 <button type="button" className="secondary-button" onClick={handleCheckStatus} disabled={checkingActiveGame}>Check status</button>
               </>}
             </div>
@@ -335,6 +371,7 @@ export default function DashboardPage() {
             <div className="dashboard-learning-grid">
               {LEARNING_LINKS.map((item) => <button key={item.path} type="button" className="dashboard-learning-link"
                 aria-label={`Open ${item.title.toLowerCase()}`} onClick={() => navigate(item.path)}>
+                <span className="dashboard-learning-symbol" aria-hidden="true">{({ Puzzles: "♞", Lessons: "♙", Opening: "♝", Examples: "♘" })[item.title]}</span>
                 <span><strong>{item.title}</strong><span>{item.description}</span></span>
                 <UiIcon name="arrow" />
               </button>)}

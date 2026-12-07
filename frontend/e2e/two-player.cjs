@@ -62,23 +62,42 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     }
     const white = await register(`white${suffix}`);
     const black = await register(`black${suffix}`);
+    const account = white.locator('.nav-account');
+    const beforeMenu = await white.getByRole('heading', { name: 'Play overview' }).boundingBox();
+    await account.locator('summary').click();
+    assert.equal(await account.getByRole('link', { name: 'Settings' }).getAttribute('href'), '/settings');
+    const afterMenu = await white.getByRole('heading', { name: 'Play overview' }).boundingBox();
+    assert.ok(Math.abs(beforeMenu.y - afterMenu.y) < 1, 'account menu must not move the page');
+    await account.locator('summary').click();
     await white.getByRole('button', { name: 'Join matchmaking' }).click();
-    await white.getByText('Searching for another player').waitFor();
+    await white.getByRole('region', { name: 'Matchmaking' }).getByRole('heading', { name: 'Finding an opponent…' }).waitFor();
     await white.getByRole('button', { name: 'Leave queue' }).click();
     await white.getByRole('button', { name: 'Join matchmaking' }).waitFor();
     await white.getByRole('button', { name: 'Join matchmaking' }).click();
-    await white.getByText('Searching for another player').waitFor();
+    await white.getByRole('region', { name: 'Matchmaking' }).getByRole('heading', { name: 'Finding an opponent…' }).waitFor();
     await white.evaluate(() => sessionStorage.removeItem('matchmaking_pending'));
     await white.reload();
-    await white.getByText('Searching for another player').waitFor();
+    await white.getByRole('region', { name: 'Matchmaking' }).getByRole('heading', { name: 'Finding an opponent…' }).waitFor();
     await black.getByRole('button', { name: 'Join matchmaking' }).click();
     await Promise.all([white.waitForURL('**/games/*'), black.waitForURL('**/games/*')]);
     assert.equal(new URL(white.url()).pathname, new URL(black.url()).pathname);
     await white.getByRole('link', { name: 'Play', exact: true }).waitFor();
     assert.equal(await white.getByRole('link', { name: 'Play', exact: true }).getAttribute('aria-current'), 'page');
     assert.equal(await white.getByLabel('Play a move').count(), 0);
+    assert.equal(await white.locator('.board-coordinate-ranks').innerText(), '8\n7\n6\n5\n4\n3\n2\n1');
+    assert.equal(await black.locator('.board-coordinate-ranks').innerText(), '1\n2\n3\n4\n5\n6\n7\n8');
+    const whiteActions = white.locator('.desktop-game-sidebar').getByRole('region', { name: 'Game actions' });
+    const blackDrawActions = black.locator('.desktop-game-sidebar').getByRole('region', { name: 'Game actions' });
+    const informationBeforeOffer = await white.locator('.game-information-panel').boundingBox();
+    await whiteActions.getByRole('button', { name: 'Offer draw' }).click();
+    await whiteActions.getByText('Draw offered. Waiting for your opponent.').waitFor();
+    await blackDrawActions.getByRole('button', { name: 'Decline' }).click();
+    await whiteActions.getByRole('button', { name: 'Offer draw' }).waitFor();
+    const informationAfterOffer = await white.locator('.game-information-panel').boundingBox();
+    assert.equal(informationAfterOffer.y, informationBeforeOffer.y, 'draw feedback must not move game information');
     await white.setViewportSize({ width: 1280, height: 720 });
     await white.locator('.desktop-board-feedback').getByText('Your turn.', { exact: true }).waitFor();
+    assert.equal(await black.locator('.desktop-game-sidebar').getByRole('button', { name: 'Check draw claim' }).isDisabled(), true);
     assert.ok(await white.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
     await white.setViewportSize({ width: 1440, height: 900 });
     // Mobile panel choices must expose their selected state to assistive technology.
@@ -181,7 +200,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     ]);
     for (const page of [white, black]) await page.getByRole('button', { name: 'Back to dashboard' }).click();
     await white.getByRole('button', { name: 'Join matchmaking' }).click();
-    await white.getByText('Searching for another player').waitFor();
+    await white.getByRole('region', { name: 'Matchmaking' }).getByRole('heading', { name: 'Finding an opponent…' }).waitFor();
     await black.getByRole('button', { name: 'Join matchmaking' }).click();
     await Promise.all([white.waitForURL('**/games/*'), black.waitForURL('**/games/*')]);
     await move(white, 'e2', 'e4', 1);
@@ -218,11 +237,11 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     for (const page of [white, black]) await page.getByText('exd5', { exact: true }).first().waitFor();
     await move(black, 'd8', 'd5', 4);
     for (const page of [white, black]) await page.getByText('Qxd5', { exact: true }).first().waitFor();
-    black.once('dialog', (dialog) => dialog.dismiss());
-    await black.getByRole('button', { name: 'Resign' }).first().click();
+    await black.getByRole('button', { name: 'Resign', exact: true }).first().click();
+    await black.getByRole('dialog', { name: 'Resign this game?' }).getByRole('button', { name: 'Keep playing' }).click();
     assert.equal(await black.getByRole('heading', { name: 'Game over' }).count(), 0);
-    black.once('dialog', (dialog) => dialog.accept());
-    await black.getByRole('button', { name: 'Resign' }).first().click();
+    await black.getByRole('button', { name: 'Resign', exact: true }).first().click();
+    await black.getByRole('dialog', { name: 'Resign this game?' }).getByRole('button', { name: 'Resign game' }).click();
     await Promise.all([
       white.getByRole('heading', { name: 'Game over' }).waitFor(),
       black.getByRole('heading', { name: 'Game over' }).waitFor()

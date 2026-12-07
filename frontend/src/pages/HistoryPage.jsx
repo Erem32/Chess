@@ -47,26 +47,28 @@ export default function HistoryPage() {
   }
 
   return <section className="study-page history-page">
-    <PageHeader eyebrow="YOUR GAMES" title="Game history" description="Your games, from the most recent onward." />
+    <PageHeader eyebrow="YOUR GAMES" title="Game history" description="Your games, most recent first." />
     <div className="history-archive">
-      <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>
+      {!games?.length && <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>}
       {error && <p className="error" role="alert">Could not load game history: {error}</p>}
       {error && games === null && <button type="button" className="secondary-button" onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Retry</button>}
       {games === null && !error ? <LoadingPlaceholder label="Loading game history" count={2} /> :
         games === null ? null : games.length === 0 ? <div className="history-empty">
-          <span className="history-empty-icon"><UiIcon name="board" /></span>
-          <h3>No games yet</h3><p className="muted">Your games will appear here after you play.</p>
+          <span className="history-empty-icon" aria-hidden="true"><span>♔</span><span>♚</span></span>
+          <h3>No games yet</h3><p className="muted">Play your first game to start your history.</p>
           <Link to="/dashboard" className="history-empty-link">Find a game <UiIcon name="arrow" /></Link>
         </div> : <div className="history-list" role="region" aria-label="Games" tabIndex={0}>
           <div className="history-featured">
             <div><span className="history-featured-label">{games[0].status === "active" || games[0].status === "waiting" ? "Game in progress" : "Latest game"}</span>
-              <h3>Game #{games[0].id}</h3><span>{historyStatus(games[0], user?.id)}</span>
+              <h3>Game #{games[0].id}</h3><span className="history-featured-result">{historyStatus(games[0], user?.id)}</span>
               <p>Opponent: {historyOpponent(games[0], user?.id)} · {formatPlayerColor(games[0], user?.id, "Color unavailable")}</p></div>
             <Link to={`/games/${games[0].id}`} aria-label={`${games[0].status === "active" || games[0].status === "waiting" ? "Resume" : "Review"} latest game`}>
               {games[0].status === "active" || games[0].status === "waiting" ? "Resume game" : "Review game"}
             </Link>
           </div>
-          <div className="history-columns" aria-hidden="true"><span>Game</span><span>Result</span><span>Details</span><span /></div>
+          <div className="history-table-shell">
+          <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>
+          <div className="history-columns" aria-hidden="true"><span>Game</span><span className="history-desktop-column">Opponent</span><span>Result</span><span className="history-desktop-column">Side</span><span className="history-desktop-column">Started</span><span className="history-compact-column">Details</span><span /></div>
           {games.map((game) => {
             const color = formatPlayerColor(game, user?.id);
             const opponent = historyOpponent(game, user?.id);
@@ -74,12 +76,13 @@ export default function HistoryPage() {
             <div className="history-game-icon" aria-hidden="true">{color === "Black" ? "♟" : color === "White" ? "♙" : <UiIcon name="board" />}</div>
             <div className="history-game-main"><strong>Game #{game.id}</strong><span className="history-opponent">{opponent === "Opponent unavailable" ? opponent : `vs ${opponent}`}</span></div>
             <span className={resolveGameStatusClass(game, user?.id)}>{historyStatus(game, user?.id)}</span>
-            <div className="history-game-details"><span>{color === "Unknown" ? "Color unavailable" : `${color} pieces`}</span><span>{historyDate(game.started_at)}</span>{game.status !== "active" && game.status !== "waiting" && <span>{game.finished_at ? formatGameDuration(game) : "Unknown duration"}</span>}</div>
+            <div className="history-game-details"><span className="history-game-side">{color === "Unknown" ? "Color unavailable" : `${color} pieces`}</span><span className="history-game-date">{historyDate(game.started_at)}{game.status !== "active" && game.status !== "waiting" && <small>{game.finished_at ? formatGameDuration(game) : "Unknown duration"}</small>}</span></div>
             <Link className="history-open" to={`/games/${game.id}`} aria-label={`${game.status === "active" || game.status === "waiting" ? "Resume" : "Open"} game ${game.id}`}>
               {game.status === "active" || game.status === "waiting" ? "Resume" : "Open"} <UiIcon name="arrow" />
             </Link>
           </article>;
           })}
+          </div>
         </div>}
       {games !== null && nextBeforeId != null && <div className="history-more"><button type="button" className="secondary-button" disabled={loadingMore} onClick={loadMore}>
         {loadingMore ? "Loading..." : error ? "Retry loading more" : "Load more"}

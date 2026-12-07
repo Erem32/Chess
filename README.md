@@ -136,7 +136,7 @@ The chat history browser test additionally needs `CHESS_E2E_WS_URL=ws://127.0.0.
 
 To test the board component without a backend, start the frontend development server and run `CHESS_E2E_FRONTEND_URL=http://127.0.0.1:5173 CHROME_PATH=/path/to/chrome npm run test:e2e:board` from `frontend/`.
 
-The `test:e2e:lessons`, `test:e2e:puzzles`, `test:e2e:opening`, `test:e2e:teaching`, `test:e2e:settings`, `test:e2e:history-ui`, `test:e2e:headers`, `test:e2e:catalog`, `test:e2e:dashboard`, and `test:e2e:loading` checks use test-only API responses. Run them with `CHESS_E2E_FRONTEND_URL` and `CHROME_PATH` set as above. `test:e2e:learning`, `test:e2e:mobile`, and `test:e2e:viewport` use the actual backend and register accounts, so they also require `CHESS_E2E_ALLOW_REGISTRATION=1` and a disposable backend and database.
+The `test:e2e:lessons`, `test:e2e:puzzles`, `test:e2e:opening`, `test:e2e:teaching`, `test:e2e:settings`, `test:e2e:history-ui`, `test:e2e:headers`, `test:e2e:catalog`, `test:e2e:dashboard`, `test:e2e:dashboard-abort`, and `test:e2e:loading` checks use test-only API responses. Run them with `CHESS_E2E_FRONTEND_URL` and `CHROME_PATH` set as above. `test:e2e:learning`, `test:e2e:mobile`, and `test:e2e:viewport` use the actual backend and register accounts, so they also require `CHESS_E2E_ALLOW_REGISTRATION=1` and a disposable backend and database.
 
 For a manual smoke test, sign in as each development user in separate browser profiles, join matchmaking from both, make a move from each side, send a chat message, end the game by resignation or an agreed draw, and check the history. Also try refreshing the game page and reconnecting.
 
@@ -204,9 +204,9 @@ A game may be aborted only before its first move; afterward a player can resign.
 
 Game players can retrieve chat through `GET /api/v1/games/{game_id}/chat`, which returns `{ "game_id": ..., "messages": [...] }` in ascending message ID order. It returns the newest 100 messages by default; `limit` can be 1–100, and `before_id` requests an older page. Chat is stored without an automatic retention or deletion policy.
 
-The Play panel shows the active-game controls in the same place as matchmaking. The online game board waits for server confirmation before allowing another move; if confirmation is lost, the client reconnects and synchronizes the game. The dashboard shows the matchmaking queue and its cancellation control.
+The Play panel shows the active-game controls in the same place as matchmaking. The online game board waits for server confirmation before allowing another move; if confirmation is lost, the client reconnects and synchronizes the game. On desktop, matchmaking shows a dedicated waiting screen with a cancellation control; a match still opens automatically when found.
 
-The game screen shows the latest chat messages and offers older pages when the latest page is full. Use **Latest messages** to return to the live view; new messages continue arriving while an older page is open.
+On desktop, the game screen groups move history and chat under tabs beside the board. The chat tab shows the latest messages and offers older pages when the latest page is full. Use **Latest messages** to return to the live view; new messages continue arriving while an older page is open.
 
 The server sends `game_state`, `chat`, and `error` messages. After connection it sends `game_state` with `payload.game`; after a committed move, it broadcasts `game_state` with `payload.game`, `payload.move`, and the end-of-game flags. Each move has a per-game `move_number` and `fen_after_move` matching the accompanying game's `current_fen`. Older clients may send `move` instead of `move_uci`, either inside `payload` or at the top level; new clients should use the documented `payload.move_uci` shape. These messages are currently unversioned.
 

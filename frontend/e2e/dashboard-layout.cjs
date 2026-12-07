@@ -66,7 +66,8 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.evaluate(() => sessionStorage.removeItem("matchmaking_pending"));
     await page.reload();
     await page.getByRole('button', { name: 'Resume game' }).waitFor();
-    await page.getByText('Active game #42 · White to move').waitFor();
+    await page.getByText('Active game #42 · You play White').waitFor();
+    await page.getByText('Game actions', { exact: true }).click();
     for (const label of ['Resume game', 'Abort game', 'View history']) {
       const target = page.getByRole('button', { name: label, exact: true });
       await target.scrollIntoViewIfNeeded();

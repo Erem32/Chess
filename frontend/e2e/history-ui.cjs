@@ -33,8 +33,12 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
       await page.goto(`${baseURL}/history`);
       await page.getByRole('status', { name: 'Loading game history' }).waitFor();
       const before = await page.locator('.history-archive').boundingBox();
-      assert.ok(Math.abs(before.width - reference.width) < 1, `history width ${before.width} differs from other pages ${reference.width}`);
-      assert.ok(Math.abs(before.x - reference.x) < 1, 'history should align with other pages');
+      if (viewport.width < 1100) {
+        assert.ok(Math.abs(before.width - reference.width) < 1, `history width ${before.width} differs from other pages ${reference.width}`);
+        assert.ok(Math.abs(before.x - reference.x) < 1, 'history should align with other pages');
+      } else {
+        assert.ok(before.width >= reference.width && Math.abs(before.x * 2 + before.width - viewport.width) < 2, 'wide history should be centered');
+      }
       releaseHistory.resolve();
       releaseHistory = null;
       await page.getByRole('heading', { name: 'No games yet' }).waitFor();

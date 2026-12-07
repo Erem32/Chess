@@ -27,6 +27,7 @@ export function GameActionPanel({
   onCheckClaim,
   canOfferDraw,
   canRespondToDraw,
+  drawOfferMessage,
   onAcceptDraw,
   onDeclineDraw,
   onOfferDraw,
@@ -46,12 +47,13 @@ export function GameActionPanel({
             <button type="button" className="danger-button" onClick={onDeclineDraw}>Decline</button></>}
         </div>
         <div className="game-action-slot">
-          {canClaimDraw && <button type="button" className="secondary-button" onClick={onCheckClaim} disabled={claimBusy}>{claimBusy ? "Checking..." : "Check draw claim"}</button>}
+          {(canResign || canClaimDraw) && <button type="button" className="secondary-button" onClick={onCheckClaim} disabled={!canClaimDraw || claimBusy} title={!canClaimDraw ? "Draw claims are available on your turn" : undefined}>{claimBusy ? "Checking..." : "Check draw claim"}</button>}
         </div>
         <div className="game-action-slot">
           {canResign && <button type="button" className="danger-button" onClick={onResign}>Resign</button>}
         </div>
       </div>}
+      {!isGameOver && <p className="game-actions-note" role="status">{drawOfferMessage || "A draw offer requires your opponent’s acceptance."}</p>}
     </section>
   );
 }
