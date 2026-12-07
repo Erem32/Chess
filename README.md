@@ -23,11 +23,11 @@ The backend is responsible for game state and move legality. The project is a de
 | Data | PostgreSQL, SQLAlchemy, Alembic |
 | Development | Docker Compose, pytest |
 
-For a guide to the folders and the path a request takes through the application, see [Project structure](docs/PROJECT_STRUCTURE.md). For remaining evaluation, see the [Improvement plan](docs/IMPROVEMENT_PLAN.md).
+For a guide to the folders and the path a request takes through the application, see [Project structure](docs/PROJECT_STRUCTURE.md). For scope and remaining evaluation, see [Project Helix scope](docs/features/README.md).
 
 The [Project Helix scope](docs/features/README.md) links to feature references and remaining evaluation.
 
-For the development workflow, see [Contributing](CONTRIBUTING.md). For interrupted work, see the [implementation checkpoint](docs/IMPLEMENTATION_PROGRESS.md) and handoff skills in `.agents/skills/`.
+For the development workflow, see [Contributing](CONTRIBUTING.md).
 
 ## Run locally
 
