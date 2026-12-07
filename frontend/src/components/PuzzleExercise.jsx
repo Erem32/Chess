@@ -21,6 +21,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
   const [pending, setPending] = useState(false);
   const [review, setReview] = useState(null);
   const [reviewStep, setReviewStep] = useState(0);
+  const [insight, setInsight] = useState(null);
   const active = useRef(true);
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
         if (result.complete) {
           setStatus("solved");
           setFeedback(result.feedback || "Puzzle solved!");
+          setInsight({ whyItWorks: result.why_it_works ?? null, pattern: result.pattern ?? null });
           onSolved?.();
         } else {
           setFeedback("Correct! Waiting for the opponent's reply...");
@@ -93,6 +95,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
         throw new Error("The solution could not be replayed.");
       }
       setReview({ steps: result.steps, explanation: result.explanation });
+      setInsight({ whyItWorks: result.why_it_works ?? null, pattern: result.pattern ?? null });
       setReviewStep(0);
       setFen(result.steps[0].fen);
       setStatus("revealed");
@@ -115,7 +118,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
   const previousReviewFen = reviewStep > 0 ? review?.steps[reviewStep - 1].fen : null;
   const reviewMove = reviewStep > 0 ? review?.steps[reviewStep].move : null;
   const reviewColor = previousReviewFen?.split(" ")[1] === "b" ? "Black" : "White";
-  const state = { status, hintsUsed };
+  const state = { status, hintsUsed, insight };
 
   return <div className={`lesson-exercise ${className}`.trim()}>
     <div className="lesson-board"><ChessBoard palette="study" playPieces fen={fen} playerColor={playerColor}

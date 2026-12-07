@@ -36,6 +36,10 @@ class PracticeExercise(BaseModel):
     solution_moves: list[str] | None = None
     rating: int | None = Field(default=None, ge=0)
     source_url: str | None = None
+    why_it_works: str | None = Field(default=None, min_length=1)
+    pattern: str | None = Field(default=None, min_length=1)
+    level: Literal["Beginner", "Intermediate", "Advanced"] | None = None
+    teaser: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def validate_position_and_answers(self) -> "PracticeExercise":
@@ -86,12 +90,24 @@ def _load_exercises(path: Path, _mtime_ns: int, _size: int) -> tuple[PracticeExe
     return tuple(definitions)
 
 
+def puzzle_level(exercise: PracticeExercise) -> str | None:
+    """Difficulty band for puzzles: an authored level, else from the rating."""
+    if exercise.kind != "puzzle":
+        return None
+    if exercise.level:
+        return exercise.level
+    if exercise.rating is None or exercise.rating < 1200:
+        return "Beginner"
+    return "Intermediate" if exercise.rating < 1800 else "Advanced"
+
+
 def list_exercises(kind: str | None = None) -> list[PracticeExerciseRead]:
     return [
         PracticeExerciseRead(id=item.id, fen=item.fen, instruction=item.instruction,
                              title=item.title, category=item.category,
                              topic_group=item.topic_group, summary=item.summary, intro=item.intro,
-                             rating=item.rating, source_url=item.source_url)
+                             rating=item.rating, source_url=item.source_url,
+                             level=puzzle_level(item), teaser=item.teaser)
         for item in load_exercises() if kind is None or item.kind == kind
     ]
 

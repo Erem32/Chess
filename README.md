@@ -10,7 +10,7 @@ The backend is responsible for game state and move legality. The project is a de
 - Database-backed matchmaking and game creation for two players.
 - Server-side move validation with `python-chess`, persisted games and moves, and live updates over WebSockets.
 - Board interaction by clicking or dragging pieces, including promotion choices.
-- 24 interactive lessons, 103 puzzles, 20 opening guides, and 25 illustrated teaching examples, with shortcuts on the Play dashboard.
+- 24 interactive lessons, 104 puzzles, 20 opening guides, and 25 illustrated teaching examples, with shortcuts on the Play dashboard.
 - Per-user, browser-local learning and accessibility settings: coach tips, legal-move dots, move confirmation on touch, the start guide and text size (100%, 115% or 130%). Earlier device-wide text-size and legal-move choices are used as defaults.
 - In-game chat, resignation, draw offers, game history, and basic user statistics.
 
@@ -181,7 +181,7 @@ The Examples page groups 25 illustrated positions by topic, from piece movement 
 
 The Opening study page lists 20 guides with a read-only board, annotated moves and an optional video link. The opening catalog is paginated, with page size adapting to the available screen space; guide content scrolls below the header. Guides are loaded and validated by the backend. Reaching the last position marks a guide completed, and completed guides can be repeated. Completion is saved in the current browser's local storage under the signed-in user ID; it is not yet stored on the server or synchronized across browsers or devices. Clearing site data removes it. See the [content format](backend/app/data/OPENING.md).
 
-Lessons, puzzles, openings, and teaching examples use paginated catalogs sized to the available screen space. The Lessons and Puzzles pages check moves with the server. The catalog contains 24 interactive lessons and 103 puzzles, including 100 positions from the [Lichess puzzle database](https://database.lichess.org/#puzzles). Lessons cover movement, special moves, king safety and tactics. Puzzles can have multiple moves and hints; a revealed solution can be reviewed one move at a time. The solved counter is saved per account in the current browser, not on the server or across devices; clearing site data removes it. Hints do not prevent a solve from counting, while revealing the solution requires a retry to count. Lichess puzzle ratings describe the puzzles, not the player's rating. See [puzzles](docs/features/puzzles.md) and the [practice data format](backend/app/data/README.md).
+Lessons, puzzles, openings, and teaching examples use paginated catalogs sized to the available screen space. The Lessons and Puzzles pages check moves with the server. The catalog contains 24 interactive lessons and 104 puzzles, including 100 positions from the [Lichess puzzle database](https://database.lichess.org/#puzzles). Lessons cover movement, special moves, king safety and tactics. Puzzles can have multiple moves and hints; a revealed solution can be reviewed one move at a time. The solved counter is saved per account in the current browser, not on the server or across devices; clearing site data removes it. Hints do not prevent a solve from counting, while revealing the solution requires a retry to count. Lichess puzzle ratings describe the puzzles, not the player's rating. See [puzzles](docs/features/puzzles.md) and the [practice data format](backend/app/data/README.md).
 
 The game socket is `/ws/games/{game_id}?token=...` and is restricted to players in that game.
 

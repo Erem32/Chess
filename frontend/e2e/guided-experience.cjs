@@ -36,6 +36,12 @@ const finishedGame = {
 };
 const abortedGame = { id: 2, status: 'aborted', result: 'aborted', current_fen: START, turn_color: 'white', started_at: '2026-12-06T21:45:00', finished_at: '2026-12-06T21:46:00', players: finishedGame.players, analysis_summary: null };
 
+const puzzles = [
+  { id: 'puzzle-win-queen', fen: '7k/8/8/8/3q4/8/3R4/7K w - - 0 1', instruction: 'White to move: capture the queen.', level: 'Beginner', teaser: 'take what is left unprotected' },
+  { id: 'puzzle-mate-one', fen: '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1', instruction: 'White to move: find a checkmate in one.', level: 'Beginner', teaser: 'same idea, one step harder' },
+  { id: 'puzzle-knight-fork', fen: 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', instruction: 'White to move: use a knight fork.', level: 'Intermediate', teaser: 'look for two targets' }
+];
+
 function api(state) {
   return (route) => {
     const url = new URL(route.request().url());
@@ -61,7 +67,13 @@ function api(state) {
     if (path === '/api/v1/games/5') return json(activeGame);
     if (path === '/api/v1/games/5/moves') return json({ moves: OPENING_MOVES });
     if (path === '/api/v1/games/5/chat') return json({ messages: [] });
-    if (path === '/api/v1/practice/exercises') return json(url.searchParams.get('kind') === 'lesson' ? lessons : []);
+    if (path === '/api/v1/practice/exercises') return json(url.searchParams.get('kind') === 'lesson' ? lessons : puzzles);
+    if (path === '/api/v1/practice/puzzles/puzzle-win-queen/hint') return json({ square: 'd2', piece: 'rook' });
+    if (path === '/api/v1/practice/puzzles/puzzle-win-queen/attempt') return json({
+      result: 'correct', complete: true, fen: '7k/8/8/8/3R4/8/8/7K b - - 0 1', player_fen: '7k/8/8/8/3R4/8/8/7K b - - 0 1', feedback: 'Correct! The rook captures the queen.',
+      why_it_works: 'The queen was unprotected, so no black piece could take the rook back. Before you move, ask: is anything left hanging?', pattern: 'loose piece'
+    });
+    if (path === '/api/v1/practice/puzzles/puzzle-mate-one/solution') return json({ moves: ['Qf8#'], fen: '5Q1k/8/6K1/8/8/8/8/8 b - - 1 1', steps: [{ fen: puzzles[1].fen }, { fen: '5Q1k/8/6K1/8/8/8/8/8 b - - 1 1', move: 'Qf8#' }], why_it_works: null });
     if (path === '/api/v1/practice/exercises/lesson-pawn/attempt') {
       const move = route.request().postDataJSON().move_uci;
       return json(move === 'e2e4' ? { result: 'correct', fen: AFTER_E4, feedback: 'Correct!' } : { result: 'incorrect', fen: START, feedback: null });
@@ -128,10 +140,29 @@ function api(state) {
     await page.getByRole('button', { name: 'All lessons' }).click();
     await page.getByRole('complementary', { name: 'Continue' }).waitFor();
 
+    // Puzzle 1: Why it works after solving, with hints counted, and Keep going.
+    await page.goto(`${baseURL}/puzzles?puzzle=puzzle-win-queen`);
+    await page.getByRole('button', { name: 'Hint' }).click();
+    await page.getByText('Hint: consider the rook on d2.').waitFor();
+    await move('d2', 'd4');
+    const why = page.getByRole('region', { name: 'Why it works' });
+    await why.getByText('is anything left hanging?').waitFor();
+    await why.getByText('Pattern: loose piece').waitFor();
+    await why.getByText('1 hint used').waitFor();
+    const keep = page.getByRole('region', { name: 'Keep going' });
+    await keep.getByRole('button', { name: /Find checkmate.*Beginner · same idea, one step harder/ }).waitFor();
+    await keep.getByRole('button', { name: /Knight fork.*Intermediate · look for two targets/ }).click();
+    await page.getByRole('heading', { name: 'Knight fork', level: 2 }).waitFor();
+    // A revealed solution without an explanation shows no Why it works block.
+    await page.goto(`${baseURL}/puzzles?puzzle=puzzle-mate-one`);
+    await page.getByRole('button', { name: 'Reveal solution' }).click();
+    await page.getByRole('region', { name: 'Solution replay' }).waitFor();
+    assert.equal(await page.getByRole('region', { name: 'Why it works' }).count(), 0);
+
     // Progress shows on the guide; hiding it persists across sessions.
     await page.goto(`${baseURL}/dashboard`);
-    await guide.getByText('1 of 3 done').waitFor();
-    assert.match(await guide.locator('.start-guide-step').nth(1).getAttribute('class'), /is-current/);
+    await guide.getByText('2 of 3 done').waitFor();
+    assert.match(await guide.locator('.start-guide-step').nth(2).getAttribute('class'), /is-current/);
     await guide.getByRole('button', { name: 'Hide this guide' }).click();
     await page.getByRole('heading', { name: 'Play online' }).waitFor();
     await page.reload();

@@ -1,6 +1,6 @@
 # Practice exercise catalog
 
-`practice_exercises.json` is a JSON array of 24 interactive lessons and 103 puzzles. Entries contain:
+`practice_exercises.json` is a JSON array of 24 interactive lessons and 104 puzzles. Entries contain:
 
 - `id`: unique letters and digits separated by hyphens, up to 80 characters. Lichess IDs are case-sensitive.
 - `kind`: `lesson` or `puzzle`; defaults to `lesson` when omitted.
@@ -12,6 +12,8 @@
 - `solution_moves`: optional UCI sequence for a puzzle, alternating player and opponent moves and ending with the player. The first item must be the sole `accepted_moves` entry. Without a sequence, a puzzle is single-move and accepts any listed move.
 - `correct_feedback`, `incorrect_feedback` and `explanation`: optional text.
 - `rating` and `source_url`: optional puzzle difficulty and source metadata.
+- `why_it_works` and `pattern`: optional puzzle insight shown after a solve or a revealed solution (not in the catalogue response). This is separate from `explanation`, which ends the solution replay.
+- `level` and `teaser`: optional puzzle level (`Beginner`, `Intermediate` or `Advanced`; otherwise derived from `rating`, with unrated puzzles as Beginner) and a short "Keep going" description.
 
 The catalog includes 100 Lichess puzzles from the [archived sample](https://github.com/mcognetta/lichess-combined-puzzle-game-db/blob/main/combined_puzzle_db_first_100.ndjson); the underlying [Lichess database](https://database.lichess.org/#puzzles) is CC0. The source FEN is from before the opponent's last move, so the first source move was applied when importing. The remaining moves form `solution_moves`. The original puzzle IDs and sample ratings are retained; no live Lichess request is needed.
 

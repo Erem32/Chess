@@ -4,17 +4,19 @@ import { useSearchParams } from "react-router-dom";
 import { getPuzzleHint, getPuzzleSolution, getPuzzles, submitPuzzleMove } from "../api/practice.js";
 import ChessBoard from "../components/ChessBoard.jsx";
 import PuzzleExercise from "../components/PuzzleExercise.jsx";
+import { KeepGoing, WhyItWorks } from "../components/PuzzleInsights.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import StudyPagination from "../components/StudyPagination.jsx";
 import UiIcon from "../components/UiIcon.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCatalogPageSize } from "../features/study/useCatalogPageSize.js";
+import { keepGoing } from "../features/puzzles/keepGoing.js";
 import { loadPuzzleProgress, savePuzzleProgress } from "../features/puzzles/puzzleProgress.js";
 import "./LessonsPage.css";
 import "./PuzzlesPage.css";
 
-const TITLES = { "puzzle-win-queen": "Win the queen", "puzzle-mate-one": "Find checkmate", "puzzle-promotion": "Pawn promotion" };
+const TITLES = { "puzzle-win-queen": "Win the queen", "puzzle-mate-one": "Find checkmate", "puzzle-promotion": "Pawn promotion", "puzzle-knight-fork": "Knight fork" };
 
 function browserStorage() {
   try { return window.localStorage; } catch { return null; }
@@ -145,6 +147,10 @@ export default function PuzzlesPage() {
         {status !== "playing" && nextPuzzle && <button type="button" onClick={() => selectPuzzle(nextPuzzle)}>Next puzzle <UiIcon name="arrow" /></button>}
         <button type="button" className="secondary-button" onClick={() => selectPuzzle(selected)}><UiIcon name="refresh" /> Retry</button>
       </>}
-      renderAfter={({ status }) => status !== "playing" && selected.source_url && <p className="puzzle-source"><a href={selected.source_url} target="_blank" rel="noreferrer noopener">View original puzzle on Lichess</a></p>} />}
+      renderAfter={({ status, hintsUsed, insight }) => status !== "playing" && <>
+        <WhyItWorks text={insight?.whyItWorks} pattern={insight?.pattern} hintsUsed={hintsUsed} />
+        {selected.source_url && <p className="puzzle-source"><a href={selected.source_url} target="_blank" rel="noreferrer noopener">View original puzzle on Lichess</a></p>}
+        <KeepGoing puzzles={keepGoing(catalog, selected, completed)} titleFor={(puzzle) => TITLES[puzzle.id] ?? `Puzzle ${catalog.indexOf(puzzle) + 1}`} onSelect={selectPuzzle} />
+      </>} />}
   </section>;
 }

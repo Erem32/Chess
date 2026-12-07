@@ -14,6 +14,8 @@ class PracticeExerciseRead(BaseModel):
     intro: str | None = None
     rating: int | None = None
     source_url: str | None = None
+    level: str | None = None
+    teaser: str | None = None
 
 
 class PracticeAttemptRequest(BaseModel):
@@ -51,6 +53,8 @@ class PuzzleAttemptResponse(BaseModel):
     player_fen: str | None = None
     opponent_move: str | None = None
     feedback: str | None = None
+    why_it_works: str | None = None
+    pattern: str | None = None
 
 
 class PuzzleHintResponse(BaseModel):
@@ -68,4 +72,6 @@ class PuzzleLineResponse(BaseModel):
     moves: list[str]
     fen: str
     explanation: str | None = None
+    why_it_works: str | None = None
+    pattern: str | None = None
     steps: list[PuzzleLineStep]

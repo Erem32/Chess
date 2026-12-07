@@ -373,7 +373,11 @@
     ],
     "correct_feedback": "Correct! The rook captures the queen.",
     "incorrect_feedback": "Look for a rook move that captures the queen.",
-    "explanation": "The d-file is clear, so the rook can move from d2 to d4 and capture the queen."
+    "explanation": "The d-file is clear, so the rook can move from d2 to d4 and capture the queen.",
+    "why_it_works": "The queen was unprotected, so no black piece could take the rook back. Before you move, ask: is anything left hanging?",
+    "pattern": "loose piece",
+    "level": "Beginner",
+    "teaser": "take what is left unprotected"
   },
   {
     "id": "puzzle-mate-one",
@@ -388,7 +392,9 @@
     ],
     "correct_feedback": "Checkmate! The black king has no legal escape.",
     "incorrect_feedback": "That move does not give checkmate. Try another queen move.",
-    "explanation": "Qf8 is checkmate: the queen checks along the eighth rank, and White controls the black king’s escape squares."
+    "explanation": "Qf8 is checkmate: the queen checks along the eighth rank, and White controls the black king’s escape squares.",
+    "level": "Beginner",
+    "teaser": "same idea, one step harder"
   },
   {
     "id": "puzzle-promotion",
@@ -400,7 +406,9 @@
     ],
     "correct_feedback": "Correct! The new queen checks the king.",
     "incorrect_feedback": "Choose the promotion that creates a queen.",
-    "explanation": "Move the pawn from a7 to a8 and choose a queen. The queen checks the king along the eighth rank."
+    "explanation": "Move the pawn from a7 to a8 and choose a queen. The queen checks the king along the eighth rank.",
+    "level": "Beginner",
+    "teaser": "turn a pawn into a queen"
   },
   {
     "id": "lichess-0042j",
@@ -2091,5 +2099,26 @@
     ],
     "rating": 2627,
     "source_url": "https://lichess.org/training/00KNB"
+  },
+  {
+    "id": "puzzle-knight-fork",
+    "kind": "puzzle",
+    "fen": "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1",
+    "instruction": "White to move: use a knight fork to win the rook.",
+    "accepted_moves": [
+      "b5c7"
+    ],
+    "solution_moves": [
+      "b5c7",
+      "e8e7",
+      "c7a8"
+    ],
+    "correct_feedback": "Correct! The knight check wins the rook.",
+    "incorrect_feedback": "Look for a knight check that also attacks the rook.",
+    "explanation": "Nc7+ checks the king and attacks the rook on a8 at the same time. After the king moves, Nxa8 wins the rook.",
+    "why_it_works": "The knight checked the king and attacked the rook with the same move. The king had to move, so the rook was lost. Before you move, ask: can one piece attack two targets?",
+    "pattern": "fork",
+    "level": "Intermediate",
+    "teaser": "look for two targets"
   }
 ]

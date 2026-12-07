@@ -49,7 +49,8 @@ def attempt(exercise: PracticeExercise, moves: list[str], move_uci: str) -> Puzz
     player_fen = board.fen()
     if board.is_checkmate() or index == len(line):
         return PuzzleAttemptResponse(result="correct", fen=player_fen, complete=True,
-                                     player_fen=player_fen, feedback=exercise.correct_feedback)
+                                     player_fen=player_fen, feedback=exercise.correct_feedback,
+                                     why_it_works=exercise.why_it_works, pattern=exercise.pattern)
 
     reply = chess.Move.from_uci(line[index])
     reply_san = board.san(reply)
@@ -76,4 +77,5 @@ def reveal(exercise: PracticeExercise, moves: list[str]) -> PuzzleLineResponse:
         notation.append(san)
         board.push(move)
         steps.append(PuzzleLineStep(fen=board.fen(), move=san, move_uci=move_uci))
-    return PuzzleLineResponse(moves=notation, fen=board.fen(), explanation=exercise.explanation, steps=steps)
+    return PuzzleLineResponse(moves=notation, fen=board.fen(), explanation=exercise.explanation, steps=steps,
+                              why_it_works=exercise.why_it_works, pattern=exercise.pattern)

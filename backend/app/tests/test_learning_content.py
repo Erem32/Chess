@@ -16,7 +16,7 @@ def test_authored_practice_content_and_attempts():
     assert [item.id for item in lessons[:6]] == ["lesson-pawn", "lesson-knight", "lesson-bishop", "lesson-rook", "lesson-queen", "lesson-king"]
     assert {item.category for item in lessons} == {"Piece movement", "Special moves", "King safety", "Basic tactics"}
     assert all(item.title for item in lessons)
-    assert len(puzzles) == 103
+    assert len(puzzles) == 104
     app.dependency_overrides[get_current_user] = lambda: User(id=1, username="learner", email="learner@example.com", hashed_password="x")
     try:
         with TestClient(app) as client:

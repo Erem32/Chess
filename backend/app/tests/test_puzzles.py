@@ -89,7 +89,7 @@ def test_puzzle_endpoints_require_authentication():
 
 def test_every_imported_line_plays_to_completion():
     puzzles = [item for item in practice_service.load_exercises() if item.solution_moves]
-    assert len(puzzles) == 100
+    assert len([item for item in puzzles if item.source_url]) == 100
     for puzzle in puzzles:
         moves = []
         line = puzzle.solution_moves
@@ -124,3 +124,31 @@ def test_catalog_rejects_invalid_puzzle_lines(line):
             id="invalid-line", kind="puzzle", fen=chess.STARTING_FEN,
             instruction="Find the line", accepted_moves=["e2e4"], solution_moves=line,
         )
+
+
+def test_puzzle_levels_and_why_it_works_are_shown_only_after_solving():
+    from fastapi.testclient import TestClient
+
+    from app.api.deps import get_current_user
+    from app.main import app
+    from app.models import User
+
+    app.dependency_overrides[get_current_user] = lambda: User(id=1, username="learner", email="learner@example.com", hashed_password="x")
+    try:
+        with TestClient(app) as client:
+            listed = {item["id"]: item for item in client.get("/api/v1/practice/exercises?kind=puzzle").json()}
+            assert listed["puzzle-win-queen"]["level"] == "Beginner"
+            assert listed["puzzle-knight-fork"]["level"] == "Intermediate"
+            assert listed["puzzle-knight-fork"]["teaser"] == "look for two targets"
+            assert {item.get("level") for item in listed.values()} <= {"Beginner", "Intermediate", "Advanced"}
+            assert "why_it_works" not in listed["puzzle-win-queen"]
+            solved = client.post("/api/v1/practice/puzzles/puzzle-win-queen/attempt", json={"moves": [], "move_uci": "d2d4"}).json()
+            assert solved["complete"] is True
+            assert solved["why_it_works"].startswith("The queen was unprotected")
+            assert solved["pattern"] == "loose piece"
+            line = client.post("/api/v1/practice/puzzles/puzzle-knight-fork/solution", json={"moves": []}).json()
+            assert line["moves"] == ["Nc7+", "Ke7", "Nxa8"]
+            assert line["pattern"] == "fork"
+            assert client.post("/api/v1/practice/puzzles/puzzle-mate-one/solution", json={"moves": []}).json()["why_it_works"] is None
+    finally:
+        app.dependency_overrides.clear()
