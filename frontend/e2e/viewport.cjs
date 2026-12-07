@@ -39,7 +39,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
       assert.ok(size.boardHeight >= 200, `${label}: board is too small`);
       if (size.width >= 1600 && size.viewport >= 1000) assert.ok(size.boardHeight >= 680, `${label}: desktop board is only ${size.boardHeight}px`);
       else if (size.width >= 1400 && size.viewport >= 900) assert.ok(size.boardHeight >= 650, `${label}: desktop board is only ${size.boardHeight}px`);
-      assert.ok(size.boardTop >= 0 && size.boardBottom <= size.viewport + 1, `${label}: board is outside the viewport`);
+      assert.ok(size.boardTop >= 0 && size.boardBottom <= size.viewport + 1, `${label}: board is outside the viewport: ${JSON.stringify(size)}`);
       assert.ok(size.nextTop >= 0 && size.nextBottom <= size.viewport + 1, `${label}: next control is outside the viewport`);
     }
     async function hasNavigation(listName) {

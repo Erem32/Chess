@@ -1078,9 +1078,11 @@ input {
 .loading-stat-value { height: 1.5rem; width: 2rem; }
 .loading-board { aspect-ratio: 1; background: var(--color-bg-surface-muted); border: 1px solid var(--color-border); border-radius: 8px; max-width: 560px; width: 100%; }
 @media (max-width: 700px) { .loading-card-icon { flex-basis: 56px; height: 56px; } }
-/* Keep the space reserved without flashing placeholders for fast responses. */
-.loading-card, .loading-row, .loading-board, .loading-stat-value { animation: reveal-loading 1ms 160ms both; }
-@keyframes reveal-loading { from { opacity: 0; } to { opacity: 1; } }
+/* Render placeholders immediately so a slow request never leaves an empty frame. */
+.loading-catalog-action { height: 2.8rem; width: 100%; }
+.loading-catalog-rows { flex: 1 1 auto; margin-top: 1rem; overflow: hidden; }
+.loading-catalog-rows .loading-card { border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; min-height: 3.5rem; }
+.loading-catalog .catalog-featured .loading-board { border: 0; margin: auto; max-width: 270px; }
 
 /* Leave room for game controls below the board on shorter windows. */
 .game-board-column .board-wrap, .game-board-column .loading-board { width: min(100%, max(220px, calc(100dvh - 230px))); }

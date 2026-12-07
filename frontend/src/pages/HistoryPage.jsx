@@ -49,7 +49,7 @@ export default function HistoryPage() {
   return <section className="study-page history-page">
     <PageHeader eyebrow="YOUR GAMES" title="Game history" description="Your games, most recent first." />
     <div className="history-archive">
-      {!games?.length && <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>}
+      {games?.length === 0 && <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>}
       {error && <p className="error" role="alert">Could not load game history: {error}</p>}
       {error && games === null && <button type="button" className="secondary-button" onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Retry</button>}
       {games === null && !error ? <LoadingPlaceholder label="Loading game history" count={2} /> :

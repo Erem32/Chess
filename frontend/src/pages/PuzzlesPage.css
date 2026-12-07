@@ -14,3 +14,7 @@
 }
 
 .puzzle-review-slot { height: 12rem; overflow-y: auto; width: 100%; }
+@media (max-width: 700px) {
+  .puzzles-page.study-page--detail .study-feedback-slot { height: 4rem; }
+  .puzzles-page.study-page--detail .puzzle-review-slot { height: 7rem; }
+}

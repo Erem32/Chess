@@ -35,7 +35,7 @@ export default function TeachingPage() {
     <PageHeader eyebrow="LEARN & PRACTISE" title={selected?.title ?? "Teaching examples"} description="Explore a position and see the idea play out on the board."
       backToList={selected ? { label: "All examples", onClick: () => setSelected(null) } : null} />
     {error ? <><p className="error" role="alert">{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button></> :
-      examples === null ? <LoadingPlaceholder variant="cards" count={3} label="Loading examples" /> : examples.length === 0 ? <p className="muted">No examples are available yet.</p> :
+      examples === null ? <LoadingPlaceholder variant="catalog" count={3} label="Loading examples" /> : examples.length === 0 ? <p className="muted">No examples are available yet.</p> :
         selected ? <IllustratedGuide key={selected.id} guide={selected} /> :
           <div className="featured-catalog-layout">
             <aside className="catalog-featured">

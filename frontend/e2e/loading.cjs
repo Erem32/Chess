@@ -25,6 +25,8 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     });
     await page.goto(`${baseURL}/dashboard`);
     await page.getByRole('status', { name: 'Loading statistics' }).waitFor();
+    await page.getByRole('status', { name: 'Loading active game' }).waitFor();
+    assert.equal(await page.locator('.dashboard-position-preview [data-square]').count(), 0, 'loading should not briefly show a starting position');
     const play = page.getByRole('heading', { name: 'Play online' });
     const latest = page.getByRole('heading', { name: 'Recent games' });
     const before = { play: (await play.boundingBox()).y, latest: (await latest.boundingBox()).y, stats: (await page.locator('.dashboard-stat-grid').boundingBox()).height };

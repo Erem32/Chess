@@ -32,17 +32,19 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
         sizes.push({ route, size: await heading.evaluate((element) => getComputedStyle(element).fontSize) });
         if (['lessons', 'puzzles', 'opening', 'examples', 'history', 'settings'].includes(route)) {
           const back = await page.locator('.study-back').boundingBox();
-          if (route === 'history' && viewport.width >= 1100) {
-            assert.equal(back, null, 'desktop history uses the redesign heading without a back link');
+          if (viewport.width > 1100) {
+            assert.equal(back, null, `${route} desktop heading uses the main navigation`);
+            const box = await heading.boundingBox();
+            positions.push({ route, heading: box.y, x: box.x });
           } else {
             positions.push({ route, heading: (await heading.boundingBox()).y, back: back.y });
           }
         }
       }
-      const standardSizes = sizes.filter((item) => !["dashboard", "history"].includes(item.route));
+      const standardSizes = sizes.filter((item) => viewport.width > 1100 ? !['login', 'register'].includes(item.route) : !['dashboard', 'history'].includes(item.route));
       assert.equal(new Set(standardSizes.map((item) => item.size)).size, 1, JSON.stringify(standardSizes));
       for (const item of positions) {
-        assert.ok(Math.abs(item.heading - positions[0].heading) < 1 && Math.abs(item.back - positions[0].back) < 1, JSON.stringify(positions));
+        assert.ok(Math.abs(item.heading - positions[0].heading) < 1 && Math.abs((item.back ?? item.x) - (positions[0].back ?? positions[0].x)) < 1, JSON.stringify(positions));
       }
     }
     for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {

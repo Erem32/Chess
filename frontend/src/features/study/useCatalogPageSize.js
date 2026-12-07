@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 
 // Match the catalog card height and gap in LessonsPage.css.
 export function useCatalogPageSize({ singleColumn = false } = {}) {
@@ -6,7 +6,7 @@ export function useCatalogPageSize({ singleColumn = false } = {}) {
   const [pageSize, setPageSize] = useState(1);
   const ref = useCallback((node) => setContainer(node), []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!container) return;
     function measure() {
       const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

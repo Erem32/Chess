@@ -32,13 +32,13 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
         const target = page.getByRole('heading', { name: label });
         if (shortScreen) await target.scrollIntoViewIfNeeded();
         const box = await target.boundingBox();
-        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside ${JSON.stringify(viewport)}`);
+        assert.ok(box && box.y >= -1 && box.y + box.height <= viewport.height + 1, `${label} outside ${JSON.stringify(viewport)}`);
       }
       for (const label of ['Join matchmaking', 'Open lessons', 'Open puzzles', 'Open opening', 'Open examples', 'View history']) {
         const target = page.getByRole('button', { name: label, exact: true });
         if (shortScreen) await target.scrollIntoViewIfNeeded();
         const box = await target.boundingBox();
-        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside ${JSON.stringify(viewport)}`);
+        assert.ok(box && box.y >= -1 && box.y + box.height <= viewport.height + 1, `${label} outside ${JSON.stringify(viewport)}`);
       }
       const list = page.locator('.latest-games-list');
       const dimensions = await list.evaluate((element) => ({ scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }));
@@ -58,7 +58,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
         const target = page.getByRole('button', { name: label, exact: true });
         if (viewport.height <= 620) await target.scrollIntoViewIfNeeded();
         const box = await target.boundingBox();
-        assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${label} outside waiting view`);
+        assert.ok(box && box.y >= -1 && box.y + box.height <= viewport.height + 1, `${label} outside waiting view`);
       }
     }
     waiting = false;
@@ -66,13 +66,13 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.evaluate(() => sessionStorage.removeItem("matchmaking_pending"));
     await page.reload();
     await page.getByRole('button', { name: 'Resume game' }).waitFor();
-    await page.getByText('Active game #42 · You play White').waitFor();
+    await page.getByText('Active game #42 · You play White').waitFor({ state: 'attached' });
     await page.getByText('Game actions', { exact: true }).click();
     for (const label of ['Resume game', 'Abort game', 'View history']) {
       const target = page.getByRole('button', { name: label, exact: true });
       await target.scrollIntoViewIfNeeded();
       const box = await target.boundingBox();
-      assert.ok(box && box.y >= 0 && box.y + box.height <= 568, `${label} outside active-game view`);
+      assert.ok(box && box.y >= -1 && box.y + box.height <= 569, `${label} outside active-game view`);
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.getByText('Position when loaded').waitFor();

@@ -338,7 +338,7 @@ export default function DashboardPage() {
         <div className="dashboard-main">
           <section className="panel dashboard-card dashboard-play-card">
             <div className="dashboard-position-preview">
-              {activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}
+              {checkingActiveGame ? <LoadingPlaceholder variant="board" label="Loading active game" /> : activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}
                 playerColor={formatPlayerColor(activeGame, user?.id).toLowerCase() === "black" ? "black" : "white"} isInteractive={false} />
                 <span>Position when loaded</span></> : !activeGame?.id && <div aria-hidden="true"><ChessBoard palette="study" playPieces hideNotation fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" playerColor="white" isInteractive={false} /></div>}
             </div>

@@ -94,10 +94,10 @@ export default function OpeningPage() {
     <PageHeader eyebrow="LEARN & PRACTISE" title={selected?.title ?? "Opening study"}
       description={selected?.introduction ?? "Choose an opening and explore an example line, one move at a time."}
       backToList={selected ? { label: "All openings", onClick: () => selectOpening(null) } : null} />
-    <div className={`opening-content${catalog !== null && !selected && !error ? " opening-content--catalog" : ""}`} ref={contentRef}>
+    <div className={`opening-content${!selected && !error ? " opening-content--catalog" : ""}`} ref={contentRef}>
     {warning}
     {error ? <><p className="error" role="alert">{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button></> :
-      catalog === null ? <LoadingPlaceholder variant="cards" count={4} label="Loading opening guides" /> :
+      catalog === null ? <LoadingPlaceholder variant="catalog" count={4} label="Loading opening guides" /> :
         selected ? <OpeningDetails key={selected.id} opening={selected} completed={completed.has(selected.id)}
           onComplete={completeOpening} /> : <div className="featured-catalog-layout opening-catalog-layout">
           {catalog.length > 0 && <aside className="catalog-featured">
@@ -143,7 +143,7 @@ export default function OpeningPage() {
                   })}
                 </ul>}
           </div>
-          {visible.length > 0 && <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />}
+          <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />
         </div></div>}
     </div>
   </section>;

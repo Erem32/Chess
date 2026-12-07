@@ -73,6 +73,8 @@
 /* Allow short displays to scroll instead of clipping the lower panels. */
 @media (max-width: 820px) and (max-height: 620px) {
   .app-shell:has(.dashboard-page) { height: auto; min-height: 100dvh; }
+  .app-shell:has(.dashboard-page) > .page { flex: 0 0 auto; min-height: auto; }
+  .dashboard-page, .dashboard-page .dashboard-grid { flex: 0 0 auto; min-height: auto; }
   .dashboard-page .dashboard-grid { grid-template-rows: auto auto auto minmax(8rem, auto); }
 }
 
@@ -122,7 +124,7 @@
 @media (min-width: 1100px) and (min-height: 560px) {
   .app-shell:has(.dashboard-page) .dashboard-page { display: flex; flex-direction: column; }
   .dashboard-page .study-header .study-eyebrow { display: none; }
-  .dashboard-page .study-header h1 { font-size: 3rem; }
+  .dashboard-page .study-header h1 { font-size: 3.25rem; }
 }
 
 @media (min-width: 1100px) {

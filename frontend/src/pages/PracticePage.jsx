@@ -99,7 +99,7 @@ export default function PracticePage({ title, singular, loadExercises, revealSol
         backToList={selected ? { label: `All ${title.toLowerCase()}`, onClick: () => selectLesson(null) } : null} />
       {error && <p className="error" role="alert">{error}</p>}
       {error && lessons === null && <button type="button" onClick={() => setLoadAttempt((value) => value + 1)}>Retry loading</button>}
-      {lessons === null && !error && <LoadingPlaceholder variant="cards" count={singular === "Lesson" ? 6 : 3} label={`Loading ${title.toLowerCase()}`} />}
+      {lessons === null && !error && <LoadingPlaceholder variant="catalog" count={singular === "Lesson" ? 6 : 3} label={`Loading ${title.toLowerCase()}`} />}
       {lessons?.length === 0 && <p className="muted">No {title.toLowerCase()} are available yet.</p>}
       {lessons?.length > 0 && !selected && <div className="featured-catalog-layout">
         <aside className="catalog-featured">

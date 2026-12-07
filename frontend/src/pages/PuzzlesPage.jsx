@@ -178,7 +178,7 @@ export default function PuzzlesPage() {
     {storageWarning && <p className="puzzle-warning" role="status">Progress could not be saved in this browser. You can still solve puzzles.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {error && catalog === null && <button type="button" onClick={() => setLoadAttempt((value) => value + 1)}>Retry loading</button>}
-    {catalog === null && !error && <LoadingPlaceholder variant="cards" count={3} label="Loading puzzles" />}
+    {catalog === null && !error && <LoadingPlaceholder variant="catalog" count={3} label="Loading puzzles" />}
     {catalog?.length === 0 && <p className="muted">No puzzles are available yet.</p>}
     {catalog?.length > 0 && !selected && <div className="featured-catalog-layout">
       <aside className="catalog-featured">
@@ -214,7 +214,7 @@ export default function PuzzlesPage() {
         </div>
       </>}
       </div>
-      {visible.length > 0 && <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />}
+      <StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} />
     </div></div>}
     {selected && <>
       <div className="lesson-exercise">

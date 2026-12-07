@@ -122,7 +122,7 @@ button.study-card:hover { border-color: var(--color-link); transform: translateY
   .study-page--detail .study-header { margin-bottom: 0.6rem; }
   .study-page--detail .study-header h1 { font-size: 1.25rem; }
   .study-page--detail .lesson-exercise { grid-template-columns: minmax(0, 1fr); }
-  .study-page--detail .lesson-board { margin: 0 auto; max-width: min(100%, max(200px, calc(100dvh - 570px))); }
+  .study-page--detail .lesson-board { margin: 0 auto; max-width: min(100%, max(215px, calc(100dvh - 570px))); }
   .study-page--detail .lesson-copy h2 { font-size: 1.3rem; margin-top: 0.35rem; }
   .study-page--detail .study-instruction { line-height: 1.45; margin: 0.6rem 0; }
   .study-page--detail .guide-move { margin-top: 0.65rem; padding: 0.35rem 0.65rem; }
@@ -230,13 +230,14 @@ button.study-card:hover { border-color: var(--color-link); transform: translateY
 
 /* Desktop study catalogues share the proportions of the reference. */
 @media (min-width: 1101px) {
-  .study-catalog-page { max-width: 1312px; }
-  .study-catalog-page .study-header { margin: 1rem 0 1.25rem; }
-  .study-catalog-page .study-navigation, .study-catalog-page .study-eyebrow { display: none; }
-  .study-catalog-page .study-header h1 { font-size: 3.25rem; }
-  .study-catalog-page .study-section-tabs { gap: 2rem; margin-top: 1.5rem; }
-  .study-catalog-page .study-section-tabs a { padding: 0.65rem 0; }
-  .study-catalog-page .study-section-tabs a.is-active { font-weight: 600; }
+  .study-catalog-page, .app-shell .opening-page:not(.study-page--detail) { max-width: 1312px; }
+  .study-catalog-page, .opening-page:not(.study-page--detail), .history-page, .settings-shell { padding-top: 0; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-header { margin: 1rem 0 1.25rem; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-navigation, :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-eyebrow { display: none; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-header h1 { font-size: 3.25rem; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-section-tabs { gap: 2rem; margin-top: 1.5rem; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-section-tabs a { padding: 0.65rem 0; }
+  :is(.study-catalog-page, .opening-page:not(.study-page--detail)) .study-section-tabs a.is-active { font-weight: 600; }
   .featured-catalog-layout { gap: 1.5rem; }
   .catalog-featured { padding: 1.5rem; }
   .catalog-featured h2 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 400; }
@@ -248,11 +249,20 @@ button.study-card:hover { border-color: var(--color-link); transform: translateY
   .catalog-columns { background: var(--color-bg-surface-muted); color: var(--color-text-muted); display: grid; flex: 0 0 auto; font-size: 0.7rem; gap: 0.65rem; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); letter-spacing: 0.08em; margin: 0 -0.5rem; padding: 0.65rem 1rem; text-transform: uppercase; }
   .study-page--detail { max-width: 1312px; }
   .study-page--detail .study-header { align-items: start; display: grid; gap: 0.75rem; margin: 0.75rem 0 1.25rem; }
-  .study-page--detail .study-header h1 { font-size: 2.75rem; }
+  .study-page--detail .study-header h1 { font-size: 2.75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .study-page--detail .study-navigation { gap: 0.4rem; }
   .study-page--detail .study-back, .study-page--detail .study-inline-back { background: transparent; border: 0; border-radius: 0; padding: 0; }
-  .study-page--detail .lesson-exercise { gap: 1.5rem; grid-template-columns: minmax(0, min(720px, 51%, calc(100dvh - 200px))) minmax(0, 1fr); }
+  .study-page--detail .lesson-exercise { gap: 1.5rem; grid-template-columns: minmax(0, min(720px, 56%, calc(100dvh - 200px))) minmax(0, 1fr); }
   .study-page--detail .lesson-copy { padding: 1.75rem; }
   .study-page--detail .lesson-copy h2 { font-size: 2rem; }
   .study-page--detail .study-instruction { font-size: 1.1rem; line-height: 1.5; }
+}
+@media (min-width: 1101px) and (max-height: 950px) {
+  .study-page--detail .study-header { gap: 0.25rem; margin: 0 0 0.4rem; }
+  .study-page--detail .study-header h1 { font-size: 2rem; }
+}
+@media (min-width: 1101px) and (max-height: 780px) {
+  .study-page--detail .lesson-copy { padding: 1rem; }
+  .study-page--detail .study-feedback-slot { height: 4rem; }
+  .study-page--detail .puzzle-review-slot { height: 9rem; }
 }
