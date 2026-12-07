@@ -185,7 +185,7 @@ export default function PuzzlesPage() {
         <span className="study-card-index">{completed.has(featuredPuzzle.id) ? "Solved puzzle" : "Next unsolved"}</span>
         <h2>{TITLES[featuredPuzzle.id] ?? "Find the move"}</h2>
         <p>{featuredPuzzle.fen.split(" ")[1] === "b" ? "Black" : "White"} to move</p>
-        <ChessBoard palette="study" fen={featuredPuzzle.fen} playerColor={featuredPuzzle.fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
+        <ChessBoard palette="study" playPieces hideNotation fen={featuredPuzzle.fen} playerColor={featuredPuzzle.fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
         <button type="button" className="puzzle-start" onClick={() => selectPuzzle(featuredPuzzle)}>{completed.has(featuredPuzzle.id) ? "Repeat puzzle" : "Start next unsolved"} <UiIcon name="arrow" /></button>
       </aside>
       <div className="featured-catalog-list"><h2>Puzzle library</h2>
@@ -218,7 +218,7 @@ export default function PuzzlesPage() {
     </div></div>}
     {selected && <>
       <div className="lesson-exercise">
-        <div className="lesson-board"><ChessBoard palette="study" fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
+        <div className="lesson-board"><ChessBoard palette="study" playPieces fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
           isInteractive={!pending && status === "playing"} onMove={attempt}
           onInvalidAttempt={({ sourceSquare, targetSquare }) => attempt(sourceSquare + targetSquare)} /></div>
         <div className="lesson-copy">

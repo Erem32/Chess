@@ -31,7 +31,12 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
         await heading.waitFor();
         sizes.push({ route, size: await heading.evaluate((element) => getComputedStyle(element).fontSize) });
         if (['lessons', 'puzzles', 'opening', 'examples', 'history', 'settings'].includes(route)) {
-          positions.push({ route, heading: (await heading.boundingBox()).y, back: (await page.locator('.study-back').boundingBox()).y });
+          const back = await page.locator('.study-back').boundingBox();
+          if (route === 'history' && viewport.width >= 1100) {
+            assert.equal(back, null, 'desktop history uses the redesign heading without a back link');
+          } else {
+            positions.push({ route, heading: (await heading.boundingBox()).y, back: back.y });
+          }
         }
       }
       const standardSizes = sizes.filter((item) => !["dashboard", "history"].includes(item.route));

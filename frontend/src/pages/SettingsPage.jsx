@@ -12,6 +12,7 @@ export default function SettingsPage({ theme, onThemeChange }) {
     <PageHeader eyebrow="Preferences" title="Settings" description="Adjust the display for this browser." />
     <div className="panel settings-page">
       <h2>Appearance</h2>
+      <strong className="settings-colour-label">Colour scheme</strong>
       <p className="muted">Choose the colours used across the application.</p>
       <div className="settings-theme" role="group" aria-label="Colour scheme">
         {[['light', 'Light'], ['dark', 'Dark']].map(([value, label]) => <button key={value} type="button" className="secondary-button" aria-pressed={theme === value} onClick={() => onThemeChange(value)}>{label}</button>)}

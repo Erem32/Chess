@@ -35,15 +35,15 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="form-card" aria-busy={isSubmitting}>
         <div className="auth-field">
           <label htmlFor="register-username">Username</label>
-          <input id="register-username" name="username" autoComplete="username" required value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} />
+          <input id="register-username" name="username" placeholder="Choose a username" autoComplete="username" required value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} />
         </div>
         <div className="auth-field">
           <label htmlFor="register-email">Email</label>
-          <input id="register-email" name="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+          <input id="register-email" name="email" type="email" placeholder="Enter your email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
         </div>
         <div className="auth-field">
           <label htmlFor="register-password">Password</label>
-          <input id="register-password" name="password" type="password" autoComplete="new-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          <input id="register-password" name="password" type="password" placeholder="Create a password" autoComplete="new-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </div>
         <div className="auth-feedback" role="alert">{error && <p className="error auth-error">{error}</p>}</div>
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Creating account..." : "Register"}</button>

@@ -25,13 +25,22 @@ const FIREFOX_SAFE_PIECES = Object.fromEntries(
   ])
 );
 
-export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null }) {
+const PLAY_PIECES = Object.fromEntries(
+  Object.entries(defaultPieces).map(([pieceType, renderPiece]) => [pieceType, (props = {}) =>
+    renderPiece({
+      ...props,
+      fill: pieceType.startsWith("w") ? "#f5f7df" : "#193f31",
+      svgStyle: { display: "block", overflow: "visible", ...(props.svgStyle ?? {}) }
+    })])
+);
+
+export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null, playPieces = false, hideNotation = false, boardId = "game-board" }) {
   const { moveGuidance } = useSettings();
   const boardRef = useRef(null);
-  const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1181px)").matches);
+  const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1101px)").matches);
   useEffect(() => {
     if (!outerCoordinates) return undefined;
-    const media = window.matchMedia("(min-width: 1181px)");
+    const media = window.matchMedia("(min-width: 1101px)");
     const update = () => setDesktopCoordinates(media.matches);
     update();
     media.addEventListener("change", update);
@@ -123,10 +132,10 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
     <div className="board-wrap" ref={boardRef} tabIndex={-1}>
       <Chessboard
         options={{
-          id: "game-board",
+          id: boardId,
           position: fen,
-          showNotation: !desktopCoordinates,
-          pieces: FIREFOX_SAFE_PIECES,
+          showNotation: !desktopCoordinates && !hideNotation,
+          pieces: playPieces ? PLAY_PIECES : FIREFOX_SAFE_PIECES,
           ...(palette === "study" ? { lightSquareStyle: { backgroundColor: "#edf0d5" }, darkSquareStyle: { backgroundColor: "#91ae89" } } : {}),
           boardOrientation: playerColor === "black" ? "black" : "white",
           allowDragging: boardInteractive,

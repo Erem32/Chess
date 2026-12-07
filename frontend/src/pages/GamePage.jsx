@@ -373,7 +373,7 @@ export default function GamePage() {
       <div className="game-board-column">
         <div className="game-board-shell">
           <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
           <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
@@ -471,7 +471,7 @@ export default function GamePage() {
           {isGameOver ? (
             <><h2>Game over</h2><p>{formatGameResult(game)}</p></>
           ) : feedback ? (
-            <p className={feedback.tone === "error" ? "error" : "muted"}>{feedback.message}</p>
+            <p className={feedback.tone === "error" ? "error" : "muted"}>{feedback.desktopMessage ?? feedback.message}</p>
           ) : (
             <p className="muted">Status ready.</p>
           )}
@@ -618,9 +618,9 @@ function resolveBoardFeedback({ boardIsCurrent, currentUserId, error, isGameOver
   }
   if (movePending) return { message: "Move sent. Waiting for confirmation...", tone: "muted" };
   if (playerColor && !isGameOver && turnColor && turnColor !== playerColor) {
-    return { message: "Waiting for your opponent's move.", tone: "muted" };
+    return { message: "Waiting for your opponent's move.", desktopMessage: `Waiting for ${turnColor === "white" ? "White" : "Black"}`, tone: "muted" };
   }
-  if (playerColor && !isGameOver && turnColor === playerColor) return { message: "Your turn.", tone: "muted" };
+  if (playerColor && !isGameOver && turnColor === playerColor) return { message: "Your turn.", desktopMessage: "Your move", tone: "muted" };
   return null;
 }
 

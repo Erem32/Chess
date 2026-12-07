@@ -308,15 +308,18 @@ export default function DashboardPage() {
   const statCards = [
     { label: "Games played", value: totalGames },
     { label: "Wins", value: wins },
-    { label: "Losses", value: losses },
     { label: "Draws", value: draws },
+    { label: "Losses", value: losses },
     { label: "Win rate", value: `${winRate}%` }
   ];
 
   return (
     <section className="dashboard-page">
       {confirmAbort && <ConfirmationDialog title="Abort this game?" description="Aborting is allowed only before the first move and does not count as a result. After a move, open the game to resign." confirmLabel="Abort game" onConfirm={handleEndActiveGame} onDismiss={() => setConfirmAbort(false)} />}
-      <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />
+      <div className="dashboard-title-row">
+        <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />
+        <span className="dashboard-today">{new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date())}</span>
+      </div>
 
       {showDesktopQueue && <section className="desktop-matchmaking" aria-label="Matchmaking">
         <div className="desktop-matchmaking-inner">
@@ -335,9 +338,9 @@ export default function DashboardPage() {
         <div className="dashboard-main">
           <section className="panel dashboard-card dashboard-play-card">
             <div className="dashboard-position-preview">
-              {activeGame?.current_fen ? <><ChessBoard palette="study" fen={activeGame.current_fen}
+              {activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}
                 playerColor={formatPlayerColor(activeGame, user?.id).toLowerCase() === "black" ? "black" : "white"} isInteractive={false} />
-                <span>Position when loaded</span></> : !activeGame?.id && <div aria-hidden="true"><ChessBoard palette="study" fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" playerColor="white" isInteractive={false} /></div>}
+                <span>Position when loaded</span></> : !activeGame?.id && <div aria-hidden="true"><ChessBoard palette="study" playPieces hideNotation fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" playerColor="white" isInteractive={false} /></div>}
             </div>
             <div className="dashboard-section-heading">
               <div>
@@ -439,7 +442,7 @@ export default function DashboardPage() {
                       className="secondary-button latest-game-action"
                       onClick={() => navigate(`/games/${game.id}`)}
                     >
-                      Open
+                      <span>Open</span><UiIcon name="arrow" />
                     </button>
                   </article>
                 ))}

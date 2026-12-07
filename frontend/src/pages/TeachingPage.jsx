@@ -42,10 +42,10 @@ export default function TeachingPage() {
               <span className="study-card-index">Teaching example</span>
               <h2>{examples[0].title}</h2>
               <p>{examples[0].category ?? "Illustrated position"}</p>
-              <ChessBoard palette="study" fen={examples[0].steps[0].fen} playerColor={examples[0].steps[0].fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
+              <ChessBoard palette="study" playPieces hideNotation fen={examples[0].steps[0].fen} playerColor={examples[0].steps[0].fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
               <button type="button" onClick={() => setSelected(examples[0])}>Study example</button>
             </aside>
-            <div className="featured-catalog-list"><h2>Teaching examples</h2><div className="study-catalog-scroll" ref={catalogRef}><div className="study-cards">{examples.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((example, index) => <button key={example.id} type="button" className="study-card" aria-label={example.title} onClick={() => setSelected(example)}>
+            <div className="featured-catalog-list"><h2>Teaching examples</h2><div className="catalog-columns" aria-hidden="true"><span>No.</span><span>Example</span><span>Topic · Length</span></div><div className="study-catalog-scroll" ref={catalogRef}><div className="study-cards">{examples.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((example, index) => <button key={example.id} type="button" className="study-card" aria-label={example.title} onClick={() => setSelected(example)}>
             <span className="study-card-art" aria-hidden="true">{SYMBOLS[example.id] ?? <UiIcon name="board" />}</span>
             <span className="study-card-content"><span className="study-card-index">Example {String(currentPage * pageSize + index + 1).padStart(2, "0")}</span><strong>{example.title}</strong><span className="study-card-meta">{example.category ? `${example.category} · ` : ""}{example.steps.length - 1} illustrated {example.steps.length === 2 ? "move" : "moves"}</span></span>
             <UiIcon name="arrow" className="study-card-arrow" />

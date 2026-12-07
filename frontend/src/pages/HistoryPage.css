@@ -25,6 +25,7 @@
 .history-open, .history-empty-link { align-items: center; color: var(--color-link); display: inline-flex; font-size: 0.9rem; font-weight: 600; gap: 0.25rem; }
 .history-open svg, .history-empty-link svg { height: 16px; width: 16px; }
 .history-more { flex: 0 0 auto; border-top: 1px solid var(--color-border); padding: 1rem 1.3rem; text-align: center; }
+.history-find-game { background: var(--color-link); border-radius: 6px; color: var(--color-text-on-dark); display: inline-block; font-weight: 600; margin-top: 1.5rem; padding: 0.8rem 1.4rem; }
 .history-empty { flex: 1 1 auto; justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 0.65rem; padding: 3rem 1.3rem; text-align: center; }
 .history-empty h3, .history-empty p { margin: 0; }
 @media (max-width: 900px) {
@@ -113,6 +114,8 @@
   .history-opponent, .history-game-side, .history-game-date { color: var(--color-text-primary); font-size: 1rem; }
   .history-game-date small { color: var(--color-text-muted); font-size: 0.75rem; }
   .history-archive .history-status { background: var(--color-bg-surface-muted); border-radius: 5px; justify-self: start; padding: 0.35rem 0.6rem; }
+  .history-archive .history-status--win, .history-archive .history-status--active, .history-archive .history-status--draw { color: var(--color-text-strong); }
+  .history-archive .history-status--loss { background: color-mix(in srgb, #c88378 20%, var(--color-bg-surface)); color: var(--color-danger); }
   .history-open { font-size: 0; justify-self: end; }
   .history-open svg { height: 18px; width: 18px; }
   .history-archive .history-row { min-height: 6.5rem; }

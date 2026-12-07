@@ -106,10 +106,10 @@ export default function PracticePage({ title, singular, loadExercises, revealSol
           <span className="study-card-index">First {singular.toLowerCase()}</span>
           <h2>{lessons[0].title ?? lessons[0].instruction.split(":", 1)[0]}</h2>
           <p>{lessons[0].instruction}</p>
-          <ChessBoard palette="study" fen={lessons[0].fen} playerColor={lessons[0].fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
+          <ChessBoard palette="study" playPieces hideNotation fen={lessons[0].fen} playerColor={lessons[0].fen.split(" ")[1] === "b" ? "black" : "white"} isInteractive={false} />
           <button type="button" onClick={() => selectLesson(lessons[0])}>Start {singular.toLowerCase()}</button>
         </aside>
-        <div className="featured-catalog-list"><h2>{singular} library</h2><div className="study-catalog-scroll" ref={catalogRef}><div className="study-cards">{visible.map((lesson, pageIndex) => {
+        <div className="featured-catalog-list"><h2>{singular} library</h2><div className="catalog-columns" aria-hidden="true"><span>No.</span><span>{singular}</span><span>Topic · Exercise</span></div><div className="study-catalog-scroll" ref={catalogRef}><div className="study-cards">{visible.map((lesson, pageIndex) => {
           const index = currentPage * pageSize + pageIndex;
           const label = singular === "Lesson" && lesson.instruction.includes(":") ? lesson.instruction.split(":", 1)[0] : lesson.instruction;
           const cardTitle = singular === "Lesson" ? (lesson.title ?? label) : (PUZZLE_TITLES[lesson.id] ?? `Puzzle ${index + 1}`);
@@ -122,7 +122,7 @@ export default function PracticePage({ title, singular, loadExercises, revealSol
         })}</div></div><StudyPagination page={currentPage} pageCount={pageCount} onChange={setPage} /></div></div>}
       {selected && <>
         <div className="lesson-exercise">
-          <div className="lesson-board"><ChessBoard palette="study" fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
+          <div className="lesson-board"><ChessBoard palette="study" playPieces fen={fen} playerColor={selected.fen.split(" ")[1] === "b" ? "black" : "white"}
             isInteractive={!pending && !complete} onMove={attempt}
             onInvalidAttempt={({ sourceSquare, targetSquare }) => attempt(sourceSquare + targetSquare)} /></div>
           <div className="lesson-copy">

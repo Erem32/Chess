@@ -5,7 +5,7 @@
     .app-shell:has(.dashboard-page) > .navbar { flex: 0 0 auto; }
     .app-shell:has(.dashboard-page) > .page { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; width: 100%; }
     .dashboard-page { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; gap: 0.7rem; }
-    .dashboard-page > .study-header { flex: 0 0 auto; }
+    .dashboard-page > .dashboard-title-row { flex: 0 0 auto; }
     .dashboard-page .dashboard-grid { flex: 1 1 auto; min-height: 0; align-items: stretch; gap: 0.75rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "play learn" "history stats"; }
     .dashboard-page .dashboard-grid > .dashboard-main, .dashboard-grid > .dashboard-sidebar { display: contents; }
     .dashboard-page .dashboard-play-card { grid-area: play; align-content: start; }
@@ -105,6 +105,9 @@
   .dashboard-page .dashboard-stat-card { background: transparent; border: 0; padding: 0.3rem; }
   .dashboard-page .dashboard-stat-card:first-child { align-items: baseline; display: flex; gap: 0.8rem; grid-column: 1 / -1; flex-direction: row-reverse; justify-content: flex-end; }
   .dashboard-page .dashboard-stat-card:first-child strong { font-family: Georgia, serif; font-size: 2.6rem; font-weight: 400; }
+  .dashboard-page .dashboard-stat-card:not(:first-child) { align-items: center; display: flex; flex-direction: row-reverse; gap: 0.3rem; justify-content: flex-end; white-space: nowrap; }
+  .dashboard-page .dashboard-stat-card:not(:first-child) strong { align-items: center; display: flex; min-height: 1.5rem; }
+  .dashboard-page .dashboard-stat-card:not(:first-child) strong, .dashboard-page .dashboard-stat-card:not(:first-child) span { color: var(--color-text-primary); font-size: 0.9rem; font-weight: 400; }
 }
 @media (max-width: 1099px) { .dashboard-learning-symbol { display: none; } }
 
@@ -132,11 +135,17 @@
 }
 
 .dashboard-game-menu { position: relative; }
-.dashboard-game-menu summary { background: #345b49; border-radius: 6px; color: #fff; cursor: pointer; list-style: none; padding: 0.6rem 0.75rem; }
+.dashboard-game-menu summary { background: transparent; border: 1px solid #6c907c; border-radius: 6px; color: #fff; cursor: pointer; list-style: none; padding: 0.6rem 0.75rem; }
 .dashboard-game-menu summary::-webkit-details-marker { display: none; }
 .dashboard-game-menu-items { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 8px 24px #0003; display: grid; left: 0; min-width: 10rem; padding: 0.35rem; position: absolute; top: calc(100% + 0.35rem); z-index: 15; }
 .dashboard-page .dashboard-game-menu-items button { background: transparent !important; color: var(--color-text-primary) !important; text-align: left; width: 100%; }
 .dashboard-game-menu-items button:hover { background: var(--color-bg-surface-muted) !important; }
+
+.dashboard-title-row { align-items: end; display: flex; justify-content: space-between; }
+.dashboard-today { display: none; }
+@media (min-width: 1100px) {
+  .dashboard-today { color: var(--color-text-muted); display: block; font-family: monospace; font-size: 0.75rem; letter-spacing: 0.08em; margin-bottom: 1.2rem; text-transform: uppercase; }
+}
 
 /* Queue presentation overlays the overview without shifting its panels. */
 .desktop-matchmaking { background: var(--color-bg-base); bottom: 0; left: 0; overflow-y: auto; position: fixed; right: 0; top: 68px; z-index: 12; }
@@ -165,6 +174,7 @@
 
 /* Desktop recent games follow the reference table without duplicating game data. */
 .latest-games-columns, .dashboard-last-move { display: none; }
+.latest-game-action svg { display: none; }
 @media (min-width: 1100px) {
   .dashboard-page .dashboard-search-slot { height: 8rem; }
   .dashboard-page .dashboard-last-move { display: block; min-height: 1.4rem; margin-top: 1rem; color: #b7cfc0; font-size: 0.9rem; }
@@ -175,6 +185,24 @@
   .dashboard-page .latest-game-row { padding: 0.9rem 0; }
   .dashboard-page .latest-game-copy, .dashboard-page .latest-game-title, .dashboard-page .latest-game-meta { display: contents; }
   .latest-game-duration { display: none; }
-  .dashboard-page .latest-game-action { background: transparent; color: var(--color-link); }
+  .dashboard-page .latest-game-action { background: transparent; color: var(--color-link); display: inline-flex; justify-content: flex-end; padding-right: 0; }
+  .dashboard-page .latest-game-action span { font-size: 0; }
+  .dashboard-page .latest-game-action svg { display: block; height: 18px; width: 18px; }
   .dashboard-page .latest-game-row .history-status { background: var(--color-bg-surface-muted); border-radius: 5px; justify-self: start; padding: 0.35rem 0.6rem; }
+  .dashboard-page .latest-game-row .history-status--active { background: transparent; font-weight: 400; padding-left: 0; }
+}
+
+@media (min-width: 1100px) and (min-height: 850px) {
+  .dashboard-title-row { margin-bottom: 1.1rem; }
+  .dashboard-page .dashboard-search-slot { height: 10rem; padding-top: 1.2rem; }
+  .dashboard-page .dashboard-callout .dashboard-play-note { margin-top: 1.5rem; }
+  .dashboard-page .dashboard-actions button, .dashboard-game-menu summary { min-height: 3rem; padding: 0.8rem 1rem; }
+}
+
+/* Keep the preview and all study links inside their cards on shorter desktops. */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .dashboard-position-preview { width: min(200px, 17vw); }
+  .dashboard-page .dashboard-learning-card { padding: 1rem 1.5rem; }
+  .dashboard-page .dashboard-learning-link { padding: 0.3rem 0; }
+  .dashboard-learning-link .dashboard-learning-symbol { flex-basis: 2rem; height: 2rem; }
 }

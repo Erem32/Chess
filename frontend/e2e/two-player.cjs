@@ -99,9 +99,19 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     const informationAfterOffer = await white.locator('.game-information-panel').boundingBox();
     assert.equal(informationAfterOffer.y, informationBeforeOffer.y, 'draw feedback must not move game information');
     await white.setViewportSize({ width: 1280, height: 720 });
-    await white.locator('.desktop-board-feedback').getByText('Your turn.', { exact: true }).waitFor();
+    await white.locator('.desktop-board-feedback').getByText('Your move', { exact: true }).waitFor();
     assert.equal(await black.locator('.desktop-game-sidebar').getByRole('button', { name: 'Check draw claim' }).isDisabled(), true);
     assert.ok(await white.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
+    await white.setViewportSize({ width: 1120, height: 768 });
+    assert.equal(await white.locator('.desktop-game-sidebar').isVisible(), true);
+    assert.equal(await white.locator('.board-coordinate-ranks').innerText(), '8\n7\n6\n5\n4\n3\n2\n1');
+    for (const selector of ['.game-board-shell', '.desktop-game-sidebar .button-panel']) {
+      const bounds = await white.locator(selector).boundingBox();
+      assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 1120 && bounds.y + bounds.height <= 768, `${selector} must fit the desktop viewport`);
+    }
+    await black.setViewportSize({ width: 1120, height: 768 });
+    assert.equal(await black.locator('.board-coordinate-ranks').innerText(), '1\n2\n3\n4\n5\n6\n7\n8');
+    await black.setViewportSize({ width: 1440, height: 900 });
     await white.setViewportSize({ width: 1440, height: 900 });
     // Mobile panel choices must expose their selected state to assistive technology.
     await black.setViewportSize({ width: 390, height: 844 });
@@ -176,7 +186,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     const socketCount = await black.evaluate(() => window.__socketCount);
     await black.evaluate(() => window.__gameSocket.close());
     await black.waitForFunction((oldCount) => window.__socketCount > oldCount, socketCount, { timeout: 10000 });
-    await black.locator('.desktop-board-feedback').getByText("Waiting for your opponent's move.").waitFor();
+    await black.locator('.desktop-board-feedback').getByText('Waiting for White').waitFor();
     await black.reload();
     await black.getByRole('navigation', { name: 'Game information' }).getByRole('button', { name: 'Chat' }).click();
     await blackChat.getByText('Good game', { exact: false }).waitFor();

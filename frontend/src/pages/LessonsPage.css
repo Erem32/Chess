@@ -221,8 +221,38 @@ button.study-card:hover { border-color: var(--color-link); transform: translateY
 .featured-catalog-list .study-card-art { display: none; }
 .featured-catalog-list .study-card-content { align-items: center; display: grid; flex: 1; gap: 0.65rem; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); }
 .featured-catalog-list .study-card-content strong { font-size: 0.95rem; }
+.catalog-columns { display: none; }
 @media (max-width: 700px) {
   .featured-catalog-list .study-catalog-scroll .study-card { height: 4.5rem; }
   .featured-catalog-list .study-card-content { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.1rem 0.5rem; }
   .featured-catalog-list .study-card-meta { grid-column: 2; }
+}
+
+/* Desktop study catalogues share the proportions of the reference. */
+@media (min-width: 1101px) {
+  .study-catalog-page { max-width: 1312px; }
+  .study-catalog-page .study-header { margin: 1rem 0 1.25rem; }
+  .study-catalog-page .study-navigation, .study-catalog-page .study-eyebrow { display: none; }
+  .study-catalog-page .study-header h1 { font-size: 3.25rem; }
+  .study-catalog-page .study-section-tabs { gap: 2rem; margin-top: 1.5rem; }
+  .study-catalog-page .study-section-tabs a { padding: 0.65rem 0; }
+  .study-catalog-page .study-section-tabs a.is-active { font-weight: 600; }
+  .featured-catalog-layout { gap: 1.5rem; }
+  .catalog-featured { padding: 1.5rem; }
+  .catalog-featured h2 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 400; }
+  .catalog-featured p { color: #dceade; font-size: 0.9rem; line-height: 1.4; }
+  .catalog-featured button { font-weight: 600; }
+  .featured-catalog-list { padding: 1.3rem 1.5rem; }
+  .featured-catalog-list h2 { font-size: 1.6rem; }
+  .featured-catalog-list .study-card-index { color: var(--color-text-muted); font-weight: 400; }
+  .catalog-columns { background: var(--color-bg-surface-muted); color: var(--color-text-muted); display: grid; flex: 0 0 auto; font-size: 0.7rem; gap: 0.65rem; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); letter-spacing: 0.08em; margin: 0 -0.5rem; padding: 0.65rem 1rem; text-transform: uppercase; }
+  .study-page--detail { max-width: 1312px; }
+  .study-page--detail .study-header { align-items: start; display: grid; gap: 0.75rem; margin: 0.75rem 0 1.25rem; }
+  .study-page--detail .study-header h1 { font-size: 2.75rem; }
+  .study-page--detail .study-navigation { gap: 0.4rem; }
+  .study-page--detail .study-back, .study-page--detail .study-inline-back { background: transparent; border: 0; border-radius: 0; padding: 0; }
+  .study-page--detail .lesson-exercise { gap: 1.5rem; grid-template-columns: minmax(0, min(720px, 51%, calc(100dvh - 200px))) minmax(0, 1fr); }
+  .study-page--detail .lesson-copy { padding: 1.75rem; }
+  .study-page--detail .lesson-copy h2 { font-size: 2rem; }
+  .study-page--detail .study-instruction { font-size: 1.1rem; line-height: 1.5; }
 }

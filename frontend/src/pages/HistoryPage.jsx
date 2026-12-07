@@ -58,14 +58,14 @@ export default function HistoryPage() {
           <h3>No games yet</h3><p className="muted">Play your first game to start your history.</p>
           <Link to="/dashboard" className="history-empty-link">Find a game <UiIcon name="arrow" /></Link>
         </div> : <div className="history-list" role="region" aria-label="Games" tabIndex={0}>
-          <div className="history-featured">
+          {games[0].status !== "aborted" && <div className="history-featured">
             <div><span className="history-featured-label">{games[0].status === "active" || games[0].status === "waiting" ? "Game in progress" : "Latest game"}</span>
               <h3>Game #{games[0].id}</h3><span className="history-featured-result">{historyStatus(games[0], user?.id)}</span>
               <p>Opponent: {historyOpponent(games[0], user?.id)} · {formatPlayerColor(games[0], user?.id, "Color unavailable")}</p></div>
             <Link to={`/games/${games[0].id}`} aria-label={`${games[0].status === "active" || games[0].status === "waiting" ? "Resume" : "Review"} latest game`}>
               {games[0].status === "active" || games[0].status === "waiting" ? "Resume game" : "Review game"}
             </Link>
-          </div>
+          </div>}
           <div className="history-table-shell">
           <div className="history-archive-header"><h2>All games</h2><span className="muted">Most recent first</span></div>
           <div className="history-columns" aria-hidden="true"><span>Game</span><span className="history-desktop-column">Opponent</span><span>Result</span><span className="history-desktop-column">Side</span><span className="history-desktop-column">Started</span><span className="history-compact-column">Details</span><span /></div>
@@ -83,6 +83,7 @@ export default function HistoryPage() {
           </article>;
           })}
           </div>
+          {games[0].status === "aborted" && <Link className="history-find-game" to="/dashboard">Find a game</Link>}
         </div>}
       {games !== null && nextBeforeId != null && <div className="history-more"><button type="button" className="secondary-button" disabled={loadingMore} onClick={loadMore}>
         {loadingMore ? "Loading..." : error ? "Retry loading more" : "Load more"}

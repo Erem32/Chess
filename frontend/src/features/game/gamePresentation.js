@@ -1,12 +1,12 @@
 export function resolveGameStatusClass(game, userId) {
   if (game?.status === "aborted") return "history-status";
+  if (game?.status === "active" || game?.status === "waiting") {
+    return "history-status history-status--active";
+  }
   const playerResult = resolvePlayerResult(game, userId);
   if (playerResult === "win") return "history-status history-status--win";
   if (playerResult === "loss") return "history-status history-status--loss";
   if (playerResult === "draw") return "history-status history-status--draw";
-  if (game?.status === "active" || game?.status === "waiting") {
-    return "history-status history-status--active";
-  }
   return "history-status";
 }
 

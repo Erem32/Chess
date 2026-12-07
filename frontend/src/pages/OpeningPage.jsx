@@ -103,7 +103,7 @@ export default function OpeningPage() {
           {catalog.length > 0 && <aside className="catalog-featured">
             <span className="study-card-index">Opening guide</span>
             <h2>{catalog[0].title}</h2><p>{catalog[0].line}</p>
-            <ChessBoard palette="study" fen={catalog[0].steps[0].fen} playerColor="white" isInteractive={false} />
+            <ChessBoard palette="study" playPieces hideNotation fen={catalog[0].steps[0].fen} playerColor="white" isInteractive={false} />
             <button type="button" onClick={() => selectOpening(catalog[0].id)}>Study opening</button>
           </aside>}
           <div className="featured-catalog-list"><h2>Opening library</h2>
@@ -162,7 +162,7 @@ function OpeningDetails({ opening, completed, onComplete }) {
 
   return <>
     <div className="lesson-exercise">
-      <div className="lesson-board"><ChessBoard palette="study" fen={current.fen} playerColor="white" isInteractive={false} /></div>
+      <div className="lesson-board"><ChessBoard palette="study" playPieces fen={current.fen} playerColor="white" isInteractive={false} /></div>
       <div className="lesson-copy">
         <span className="study-card-index">{opening.line} · STEP {step} / {lastStep}</span>
         <h2>{opening.title}</h2>

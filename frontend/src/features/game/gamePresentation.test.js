@@ -9,6 +9,7 @@ test("game presentation resolves each player's color and result while keeping ab
   assert.equal(resolvePlayerResult(game, 2), "loss");
   assert.equal(resolveGameStatusClass(game, 2), "history-status history-status--loss");
   assert.equal(resolveGameStatusClass({ ...game, status: "aborted" }, 1), "history-status");
+  assert.equal(resolveGameStatusClass({ ...game, status: "active" }, 2), "history-status history-status--active");
   assert.equal(formatPlayerColor(game, 99), "Unknown");
   assert.equal(formatPlayerColor(game, 99, "Unknown color"), "Unknown Color");
   assert.equal(formatPlayerColor(null, 99, "Unknown color"), "Unknown color");

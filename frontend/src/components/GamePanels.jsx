@@ -35,7 +35,7 @@ export function GameActionPanel({
 }) {
   const visible = isGameOver || canResign || canClaimDraw || canOfferDraw || canRespondToDraw;
   return (
-    <section className="panel button-panel" aria-label="Game actions" style={{ visibility: visible ? "visible" : "hidden" }}>
+    <section className={`panel button-panel${isGameOver ? " is-complete" : ""}`} aria-label="Game actions" style={{ visibility: visible ? "visible" : "hidden" }}>
       <h2>{isGameOver ? "Game complete" : "Game actions"}</h2>
       {isGameOver ? <div className="game-action-grid game-result-actions">
         <button type="button" onClick={onBack}>Back to dashboard</button>

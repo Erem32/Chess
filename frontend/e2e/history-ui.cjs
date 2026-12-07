@@ -67,6 +67,18 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     assert.equal(await page.getByRole('link', { name: 'Resume game 11' }).getAttribute('href'), '/games/11');
     assert.equal(await page.getByRole('link', { name: 'Open game 10' }).getAttribute('href'), '/games/10');
     assert.equal(await page.getByRole('link', { name: 'Open game 9' }).getAttribute('href'), '/games/9');
+    games = [games[2], games[1]];
+    await page.reload();
+    await page.getByText('Aborted', { exact: true }).waitFor();
+    assert.equal(await page.locator('.history-featured').count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Find a game' }).getAttribute('href'), '/dashboard');
+    assert.equal(await page.getByRole('link', { name: 'Open game 9' }).getAttribute('href'), '/games/9');
+    games = [
+      { id: 11, status: 'active', started_at: '2026-01-01T12:00:00Z', finished_at: null, players: [{ user_id: 1, username: 'learner', color: 'white' }, { user_id: 2, username: 'rival', color: 'black' }] },
+      ...games
+    ];
+    await page.reload();
+    await page.getByText('vs rival').waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await page.getByRole('link', { name: 'Open game 10' }).isVisible(), true);

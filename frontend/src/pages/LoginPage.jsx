@@ -51,11 +51,11 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="form-card" aria-busy={isSubmitting}>
         <div className="auth-field">
           <label htmlFor="login-identity">Username or email</label>
-          <input id="login-identity" name="username_or_email" autoComplete="username" required value={form.username_or_email} onChange={(event) => setForm({ ...form, username_or_email: event.target.value })} />
+          <input id="login-identity" name="username_or_email" placeholder="Enter your username or email" autoComplete="username" required value={form.username_or_email} onChange={(event) => setForm({ ...form, username_or_email: event.target.value })} />
         </div>
         <div className="auth-field">
           <label htmlFor="login-password">Password</label>
-          <input id="login-password" name="password" type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          <input id="login-password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </div>
         <div className="auth-feedback" role="alert">{error && <p className="error auth-error">{error}</p>}</div>
         <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Logging in..." : "Login"}</button>
