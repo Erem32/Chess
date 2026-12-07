@@ -35,7 +35,7 @@ const PLAY_PIECES = Object.fromEntries(
 );
 
 export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null, playPieces = false, hideNotation = false, boardId = "game-board" }) {
-  const { moveGuidance } = useSettings();
+  const { showLegalMoves } = useSettings();
   const boardRef = useRef(null);
   const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1101px)").matches);
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
   if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(lastMove ?? "")) {
     for (const square of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) squareStyles[square] = { backgroundColor: "#d8df86" };
   }
-  if (moveGuidance) {
+  if (showLegalMoves) {
     for (const [square, style] of Object.entries(buildSquareStyles(fen, selectedSquare, legalMoves))) {
       squareStyles[square] = { ...squareStyles[square], ...style };
     }

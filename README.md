@@ -11,7 +11,7 @@ The backend is responsible for game state and move legality. The project is a de
 - Server-side move validation with `python-chess`, persisted games and moves, and live updates over WebSockets.
 - Board interaction by clicking or dragging pieces, including promotion choices.
 - 24 interactive lessons, 103 puzzles, 20 opening guides, and 25 illustrated teaching examples, with shortcuts on the Play dashboard.
-- Browser-local settings for text size and legal-move markers.
+- Per-user, browser-local learning and accessibility settings: coach tips, legal-move dots, move confirmation on touch, the start guide and text size (100%, 115% or 130%). Earlier device-wide text-size and legal-move choices are used as defaults.
 - In-game chat, resignation, draw offers, game history, and basic user statistics.
 
 ## Stack

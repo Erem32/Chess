@@ -63,7 +63,7 @@ The React application lives in [frontend/src/](../frontend/src/).
 | [features/game/](../frontend/src/features/game/) | Shared game presentation, socket-event normalization and snapshot buffering, reconnect scheduling, background state refresh, board consistency checks, chat history navigation, draw-claim request handling, and chat acknowledgement tracking. |
 | [features/opening/](../frontend/src/features/opening/) | Browser-local completion storage for opening guides, separated by user ID. |
 | [api/](../frontend/src/api/) | REST calls, WebSocket connection, and token storage helpers. |
-| [context/](../frontend/src/context/) | Authentication and browser-local display settings. |
+| [context/](../frontend/src/context/) | Authentication and per-user, browser-local preferences ([preferences.js](../frontend/src/features/settings/preferences.js)). |
 | [styles/](../frontend/src/styles/) | Shared CSS. |
 | [frontend/e2e/](../frontend/e2e/) | Browser checks for the game and learning screens; some require disposable services. |
 
