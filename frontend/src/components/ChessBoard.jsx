@@ -25,7 +25,7 @@ const FIREFOX_SAFE_PIECES = Object.fromEntries(
   ])
 );
 
-export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false }) {
+export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null }) {
   const { moveGuidance } = useSettings();
   const boardRef = useRef(null);
   const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1181px)").matches);
@@ -42,7 +42,15 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
   const isChoosingPromotion = Boolean(promotion && promotion.fen === fen && promotion.playerColor === playerColor && isInteractive);
   const boardInteractive = isInteractive && !isChoosingPromotion;
   const legalMoves = legalMovesFrom(fen, selectedSquare, playerColor, boardInteractive);
-  const squareStyles = moveGuidance ? buildSquareStyles(fen, selectedSquare, legalMoves) : {};
+  const squareStyles = {};
+  if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(lastMove ?? "")) {
+    for (const square of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) squareStyles[square] = { backgroundColor: "#d8df86" };
+  }
+  if (moveGuidance) {
+    for (const [square, style] of Object.entries(buildSquareStyles(fen, selectedSquare, legalMoves))) {
+      squareStyles[square] = { ...squareStyles[square], ...style };
+    }
+  }
 
   useEffect(() => {
     setSelectedSquare(null);

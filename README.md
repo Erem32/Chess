@@ -198,13 +198,13 @@ Clients can send a move or chat message:
 
 Chat accepts a nonempty trimmed message of at most 1,000 Unicode characters without null bytes. A client may include a unique `client_message_id` of 1–64 ASCII letters, digits, underscores or hyphens in the chat payload; the server includes it in the corresponding successful `chat` event or validation `error`. Clients should correlate a successful event with both the ID and their own user ID. This acknowledgement does not make retries idempotent: a connection failure after persistence may leave delivery uncertain.
 
-On their turn, a player can check draw-claim options in the game interface. The API accepts `{}` for the current position or `{"move_uci":"..."}` for a declared legal move. The server checks the claim under the game lock; a declared move is not played if the claim succeeds.
+On their turn, a player can check draw-claim options in the game interface. On desktop, an unavailable claim is shown in the game actions panel; available claims open the claim dialog. The API accepts `{}` for the current position or `{"move_uci":"..."}` for a declared legal move. The server checks the claim under the game lock; a declared move is not played if the claim succeeds.
 
 A game may be aborted only before its first move; afterward a player can resign. Aborted games are excluded from player statistics. Fivefold repetition and threefold claims require persisted moves to reconstruct the current position.
 
 Game players can retrieve chat through `GET /api/v1/games/{game_id}/chat`, which returns `{ "game_id": ..., "messages": [...] }` in ascending message ID order. It returns the newest 100 messages by default; `limit` can be 1–100, and `before_id` requests an older page. Chat is stored without an automatic retention or deletion policy.
 
-The Play panel shows the active-game controls in the same place as matchmaking. The online game board waits for server confirmation before allowing another move; if confirmation is lost, the client reconnects and synchronizes the game. On desktop, matchmaking shows a dedicated waiting screen with a cancellation control; a match still opens automatically when found.
+The Play panel shows the active-game controls in the same place as matchmaking. The dashboard displays a loaded position snapshot and, when available for that same position, its last move; open the game for live updates. The online game board highlights the last confirmed move and waits for server confirmation before allowing another move; if confirmation is lost, the client reconnects and synchronizes the game. On desktop, matchmaking shows a dedicated waiting screen with a cancellation control; a match still opens automatically when found.
 
 On desktop, the game screen groups move history and chat under tabs beside the board. The chat tab shows the latest messages and offers older pages when the latest page is full. Use **Latest messages** to return to the live view; new messages continue arriving while an older page is open.
 

@@ -15,7 +15,8 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
       const path = new URL(route.request().url()).pathname;
       if (path === '/api/v1/users/me') return route.fulfill({ json: { id: 1, username: 'Test' } });
       if (path === '/api/v1/users/me/stats') return route.fulfill({ json: { games_played: 0 } });
-      if (path === '/api/v1/games/my-active') return route.fulfill({ json: { id: 3, turn_color: 'white', current_fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', players: [{ user_id: 1, color: 'white' }] } });
+      if (path === '/api/v1/games/my-active') return route.fulfill({ json: { id: 3, turn_color: 'white', current_fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', players: [{ user_id: 1, color: 'white' }] } });
+      if (path === '/api/v1/games/3/moves') return route.fulfill({ json: { moves: [{ move_number: 1, move_san: 'e4', fen_after_move: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1' }] } });
       if (path === '/api/v1/matchmaking/status') return route.fulfill({ json: { status: 'idle' } });
       if (path === '/api/v1/games/my-history') return route.fulfill({ json: { games: [], next_before_id: null } });
       if (path === '/api/v1/games/my-active/abort') { aborts += 1; return route.fulfill({ json: { games: [] } }); }
@@ -24,6 +25,7 @@ if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHR
     await page.goto(`${baseURL}/dashboard`);
     await page.getByRole('button', { name: 'Resume game' }).waitFor();
     await page.getByText('Active game #3 · You play White').waitFor();
+    await page.locator('.dashboard-last-move').getByText('1. e4').waitFor();
     await page.getByText('Game actions', { exact: true }).click();
     await page.getByRole('button', { name: 'Abort game', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Abort this game?' });

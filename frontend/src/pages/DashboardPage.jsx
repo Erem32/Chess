@@ -13,6 +13,7 @@ import { getMyStats } from "../api/auth.js";
 import {
   abortMyActiveGames,
   getMatchmakingStatus,
+  getGameMoves,
   getMyActiveGame,
   getMyHistory,
   joinMatchmaking,
@@ -64,6 +65,7 @@ export default function DashboardPage() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [desktopQueue, setDesktopQueue] = useState(() => window.matchMedia("(min-width: 1100px)").matches);
   const [activeGame, setActiveGame] = useState(null);
+  const [lastMove, setLastMove] = useState(null);
   const [confirmAbort, setConfirmAbort] = useState(false);
   const [checkingActiveGame, setCheckingActiveGame] = useState(true);
   const [recentGames, setRecentGames] = useState(null);
@@ -138,6 +140,23 @@ export default function DashboardPage() {
       active = false;
     };
   }, [navigate]);
+
+  useEffect(() => {
+    if (!activeGame?.id || !activeGame.current_fen) {
+      setLastMove(null);
+      return undefined;
+    }
+    let current = true;
+    setLastMove(null);
+    getGameMoves(activeGame.id).then((data) => {
+      if (!current) return;
+      const moves = Array.isArray(data?.moves) ? data.moves : [];
+      const move = moves.at(-1);
+      // Do not associate a later move with the dashboard's earlier position snapshot.
+      if (move?.fen_after_move === activeGame.current_fen) setLastMove(move);
+    }).catch(() => { if (current) setLastMove(null); });
+    return () => { current = false; };
+  }, [activeGame?.id, activeGame?.current_fen]);
 
   useEffect(() => {
     if (!isWaiting && !isMatchmakingPending()) return undefined;
@@ -327,7 +346,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="dashboard-search-slot">{activeGame?.id ? (
-              <div className="dashboard-callout"><strong>{activeGame.turn_color === "white" || activeGame.turn_color === "black" ? `${activeGame.turn_color === "white" ? "White" : "Black"} to move` : "Game in progress"}</strong><p className="dashboard-play-note">{`Active game #${activeGame.id}${activeColor ? ` · You play ${activeColor}` : ""}`}</p></div>
+              <div className="dashboard-callout"><strong>{activeGame.turn_color === "white" || activeGame.turn_color === "black" ? `${activeGame.turn_color === "white" ? "White" : "Black"} to move` : "Game in progress"}</strong><p className="dashboard-play-note">{`Active game #${activeGame.id}${activeColor ? ` · You play ${activeColor}` : ""}`}</p><p className="dashboard-last-move">{lastMove && <>Last move <strong>{formatLastMove(lastMove)}</strong></>}</p></div>
             ) : !isWaiting ? (
               <div className="dashboard-callout"><strong>Find a game</strong><p className="dashboard-play-note">Play a game with another player.</p><p>White moves first.</p></div>
             ) : (
@@ -399,6 +418,7 @@ export default function DashboardPage() {
               </p>
             ) : (
               <div className="latest-games-list">
+                <div className="latest-games-columns" aria-hidden="true"><span>Game</span><span>Result</span><span>Side</span><span>Date</span><span /></div>
                 {latestGames.map((game) => (
                   <article key={game.id} className="latest-game-row">
                     <div className="latest-game-copy">
@@ -409,9 +429,9 @@ export default function DashboardPage() {
                         </span>
                       </div>
                       <p className="muted latest-game-meta">
-                        <span>{formatPlayerColor(game, user?.id, "Unknown color")}</span>
-                        <span>{formatGameDuration(game)}</span>
-                        {game.started_at && <span>{formatGameDate(game.started_at)}</span>}
+                        <span className="latest-game-side">{formatPlayerColor(game, user?.id, "Unknown color")}</span>
+                        <span className="latest-game-duration">{formatGameDuration(game)}</span>
+                        <span className="latest-game-date">{game.started_at ? formatGameDate(game.started_at) || "Date unavailable" : "Date unavailable"}</span>
                       </p>
                     </div>
                     <button
@@ -453,12 +473,18 @@ export default function DashboardPage() {
   );
 }
 
+function formatLastMove(move) {
+  const ply = Number(move.move_number);
+  const turn = Number.isInteger(ply) && ply > 0 ? `${Math.ceil(ply / 2)}${ply % 2 === 0 ? "..." : "."} ` : "";
+  return `${turn}${move.move_san || move.move_uci || ""}`;
+}
+
 function formatLatestGameStatus(game, userId) {
   const status = game?.status ?? "";
   const playerResult = resolvePlayerResult(game, userId);
 
   if (status === "waiting") return "Waiting";
-  if (status === "active") return "Active";
+  if (status === "active") return "In progress";
   if (status === "aborted") return "Aborted";
   if (playerResult === "win") return "Won";
   if (playerResult === "loss") return "Lost";

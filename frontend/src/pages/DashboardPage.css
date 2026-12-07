@@ -162,3 +162,19 @@
   .dashboard-page .dashboard-history-card .dashboard-section-heading button { background: transparent; color: var(--color-link); font-weight: 600; }
   .dashboard-page .dashboard-stat-card:first-child { border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; }
 }
+
+/* Desktop recent games follow the reference table without duplicating game data. */
+.latest-games-columns, .dashboard-last-move { display: none; }
+@media (min-width: 1100px) {
+  .dashboard-page .dashboard-search-slot { height: 8rem; }
+  .dashboard-page .dashboard-last-move { display: block; min-height: 1.4rem; margin-top: 1rem; color: #b7cfc0; font-size: 0.9rem; }
+  .dashboard-page .dashboard-last-move strong { color: #fff; font: inherit; margin-left: 0.75rem; }
+  .dashboard-page .latest-games-list { display: block; }
+  .latest-games-columns, .dashboard-page .latest-game-row { align-items: center; display: grid; gap: 0.7rem; grid-template-columns: minmax(75px, 1fr) minmax(90px, 1fr) minmax(75px, 0.75fr) minmax(100px, 1fr) 4.5rem; }
+  .latest-games-columns { border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.7rem; letter-spacing: 0.08em; padding: 0.8rem 0; text-transform: uppercase; }
+  .dashboard-page .latest-game-row { padding: 0.9rem 0; }
+  .dashboard-page .latest-game-copy, .dashboard-page .latest-game-title, .dashboard-page .latest-game-meta { display: contents; }
+  .latest-game-duration { display: none; }
+  .dashboard-page .latest-game-action { background: transparent; color: var(--color-link); }
+  .dashboard-page .latest-game-row .history-status { background: var(--color-bg-surface-muted); border-radius: 5px; justify-self: start; padding: 0.35rem 0.6rem; }
+}

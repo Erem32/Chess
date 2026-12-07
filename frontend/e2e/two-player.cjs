@@ -89,6 +89,9 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     const whiteActions = white.locator('.desktop-game-sidebar').getByRole('region', { name: 'Game actions' });
     const blackDrawActions = black.locator('.desktop-game-sidebar').getByRole('region', { name: 'Game actions' });
     const informationBeforeOffer = await white.locator('.game-information-panel').boundingBox();
+    await whiteActions.getByRole('button', { name: 'Check draw claim' }).click();
+    await whiteActions.getByText('No draw can be claimed in this position.').waitFor();
+    assert.equal(await white.locator('.desktop-game-sidebar').getByRole('region', { name: 'Draw claim' }).count(), 0);
     await whiteActions.getByRole('button', { name: 'Offer draw' }).click();
     await whiteActions.getByText('Draw offered. Waiting for your opponent.').waitFor();
     await blackDrawActions.getByRole('button', { name: 'Decline' }).click();
@@ -103,9 +106,9 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     // Mobile panel choices must expose their selected state to assistive technology.
     await black.setViewportSize({ width: 390, height: 844 });
     await black.locator('.mobile-board-feedback').getByText("Waiting for your opponent's move.", { exact: true }).waitFor();
-    assert.ok(await black.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
+    await black.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight + 1);
     await black.setViewportSize({ width: 390, height: 700 });
-    assert.ok(await black.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
+    await black.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight + 1);
     await black.setViewportSize({ width: 390, height: 844 });
     const mobileNav = black.getByRole('region', { name: 'Game panels' });
     const playersTab = mobileNav.getByRole('button', { name: 'Players' });
@@ -134,7 +137,10 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await white.locator('[data-square="e4"]').click();
     await white.locator('.desktop-board-feedback').getByText('Move sent. Waiting for confirmation...').waitFor();
     assert.equal(await white.locator('#game-board-square-g1 [role=button]').getAttribute('aria-disabled'), 'true');
-    for (const page of [white, black]) await page.getByText('e4', { exact: true }).first().waitFor();
+    for (const page of [white, black]) {
+      await page.getByText('e4', { exact: true }).first().waitFor();
+      await page.waitForFunction(() => ['e2', 'e4'].every((square) => getComputedStyle(document.querySelector(`[data-square="${square}"] > div`)).backgroundColor === 'rgb(216, 223, 134)'));
+    }
     assert.equal(await white.locator('#game-board-square-g1 [role=button]').getAttribute('aria-disabled'), 'true');
     await black.setViewportSize({ width: 390, height: 844 });
     await black.waitForFunction(() => document.querySelector('#game-board-square-e7 [role=button]')?.getAttribute('aria-disabled') === 'false');

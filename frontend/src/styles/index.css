@@ -1286,3 +1286,14 @@ input {
   .game-board-player strong.is-white::before { background: #f7faef; }
   .game-actions-note { height: 2.4rem; overflow-y: auto; }
 }
+
+/* Desktop game information follows the reference without moving surrounding panels. */
+@media (min-width: 1181px) {
+  .desktop-game-sidebar .move-list li:nth-child(odd):last-child::after { color: var(--color-text-muted); content: "…"; left: 100%; position: absolute; }
+  .desktop-game-sidebar .chat-panel { position: relative; }
+  .desktop-game-sidebar .chat-history-controls { position: absolute; right: 0; top: 0; z-index: 1; }
+  .desktop-game-sidebar .chat-feedback-slot { background: var(--color-bg-surface); max-height: 3rem; position: absolute; right: 0; top: 3rem; z-index: 2; }
+  .desktop-game-sidebar .chat-form + .chat-feedback-slot { bottom: 3.3rem; top: auto; }
+  .desktop-game-sidebar .chat-messages { padding-top: 0.9rem; }
+  .desktop-game-sidebar .chat-messages > .muted:only-child { color: var(--color-text-strong); font-weight: 600; }
+}

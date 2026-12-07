@@ -11,6 +11,10 @@ Use [chess-redesign.pdf](chess-redesign.pdf) as the visual reference. Follow its
 
 ### Current Play implementation checkpoint
 
+The game board highlights the last confirmed move when it matches the displayed position. The desktop moves/chat panels and unavailable draw-claim message have been aligned with the PDF; claimable positions retain the existing claim dialog and server validation. The chat screenshot was compared with the PDF. The isolated two-player smoke passed for move highlights, unavailable and valid draw claims, chat, reconnect and game actions; 36 frontend unit tests, lint and build also passed.
+
+Desktop dashboard recent games now use the reference's game/result/side/date columns, and the active-game card reserves a last-move line. The line uses a real move only when it matches the loaded board snapshot. The dashboard was reviewed with desktop fixtures at 1280 × 720, 1366 × 768 and 1920 × 1080; dashboard abort/last-move and loading checks passed, along with 36 frontend unit tests, lint and build.
+
 Desktop history now uses the PDF’s featured-game layout, five-column archive and larger empty state. Real results, details and pagination remain connected. Desktop overview proportions, typography and spacing were also adjusted. Desktop history and overview screenshots were compared with the PDF. The history, loading and dashboard-abort browser checks passed, as did 36 frontend unit tests, lint and build.
 
 Desktop game-room player markers and external board coordinates now follow the prototype, including both board orientations. Draw-offer status occupies the existing reserved action note rather than adding a separate desktop panel. The desktop game screenshot was compared with the PDF; 36 frontend unit tests, lint, build and the isolated two-player smoke passed, including coordinate orientation, draw offer and decline, and panel stability.

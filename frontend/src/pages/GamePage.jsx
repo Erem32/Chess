@@ -80,6 +80,9 @@ export default function GamePage() {
   const canRespondToDraw = hasPendingDrawOffer && !isOwnDrawOffer;
   const canClaimDraw = Boolean(playerColor) && game?.status === "active" && game.turn_color === playerColor;
   const canResign = Boolean(playerColor) && game?.status === "active";
+  const latestMove = moves.at(-1);
+  const highlightedMove = latestMove?.fen_after_move === fen ? latestMove.move_uci : null;
+  const noDrawClaim = Boolean(claimOptions && claimOptions.current_reasons.length === 0 && claimOptions.moves.length === 0);
   const feedback = resolveBoardFeedback({
     boardIsCurrent,
     currentUserId,
@@ -370,7 +373,7 @@ export default function GamePage() {
       <div className="game-board-column">
         <div className="game-board-shell">
           <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" outerCoordinates fen={fen} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
           <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
@@ -511,13 +514,13 @@ export default function GamePage() {
           onCheckClaim={handleCheckClaim}
           canOfferDraw={canOfferDraw}
           canRespondToDraw={canRespondToDraw}
-          drawOfferMessage={hasPendingDrawOffer ? (isOwnDrawOffer ? "Draw offered. Waiting for your opponent." : `${playerNamesById[drawOfferByUserId] ?? "Opponent"} offered a draw.`) : ""}
+          drawOfferMessage={hasPendingDrawOffer ? (isOwnDrawOffer ? "Draw offered. Waiting for your opponent." : `${playerNamesById[drawOfferByUserId] ?? "Opponent"} offered a draw.`) : noDrawClaim ? "No draw can be claimed in this position." : ""}
           onAcceptDraw={handleAcceptDraw}
           onDeclineDraw={handleDeclineDraw}
           onOfferDraw={handleOfferDraw}
           onResign={() => setConfirmResign(true)}
         />
-        {claimOptions && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
+        {claimOptions && !noDrawClaim && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
 
       </aside>
     </section>

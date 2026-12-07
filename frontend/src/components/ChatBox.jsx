@@ -41,7 +41,7 @@ export default function ChatBox({ messages = [], onSend, getAuthorLabel, message
         )}
       </div>
       <form onSubmit={handleSubmit} className="inline-form chat-form">
-        <input aria-label="Chat message" value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Message" disabled={isSending} />
+        <input aria-label="Chat message" value={message} onChange={(event) => onMessageChange(event.target.value)} placeholder="Message your opponent" disabled={isSending} />
         <button type="submit" disabled={isSending || !message.trim()}>{isSending ? "Sending..." : "Send"}</button>
       </form>
       <div className="chat-feedback-slot">{error && <p className="error" role="alert">{error}</p>}</div>
