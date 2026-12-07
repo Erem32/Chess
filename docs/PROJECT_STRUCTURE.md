@@ -80,6 +80,10 @@ Moves, draw actions, resignations, and aborts lock affected game rows before cha
 
 The game page uses `useGamePolling` for background updates to HTTP-driven game actions; the refresh controller ignores responses superseded by live events, newer polls, or page cleanup.
 
+`ChessBoard` always outlines the selected piece; legal-move dots follow the `showLegalMoves` preference. It also accepts `assistSquare` (outline a piece and dot its legal squares), `markedSquares` (`{ square: "hint" | "target" | "from" }`) and `arrows` (`[{ startSquare, endSquare, color }]`).
+
+The game room adds a Tips tab after Moves and Chat when coach tips are on. Tips come from the stub provider in [features/insights/tips.js](../frontend/src/features/insights/tips.js) (`getTip(position, moveNumber)`, static advice keyed by move range, not position analysis); "Show a hint" outlines a piece of the tip's type. During a player's first game (no completed games), three non-modal coach marks point at the board, the game actions and the Tips tab; progress is stored in `coachMarksSeen`.
+
 `ChessBoard` accepts an optional `onInvalidAttempt({ sourceSquare, targetSquare })` callback for practice screens. It reports locally rejected attempts without a chess-rule explanation; practice consumers must validate the move on the backend. The online game omits the callback.
 
 Game WebSockets open a database session for initial authorization and state, then a fresh session for each received message. Idle sockets do not retain a database session between messages.

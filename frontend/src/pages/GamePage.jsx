@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { acceptDraw, declineDraw, getGame, getGameChat, getGameMoves, offerDraw, resignGame } from "../api/games.js";
+import { getMyStats } from "../api/auth.js";
 import { getAuthToken } from "../api/session.js";
 import { mergeChatMessages } from "../api/chatMessages.js";
 import { fetchStableGameSnapshot, mergeGameUpdate } from "../api/gameSync.js";
@@ -13,7 +14,11 @@ import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import { DrawClaimPanel, DrawOfferPanel, GameActionPanel, PlayerSummaryPanel } from "../components/GamePanels.jsx";
 import MoveHistory from "../components/MoveHistory.jsx";
 import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
+import CoachMarks from "../components/CoachMarks.jsx";
+import TipsPanel from "../components/TipsPanel.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useSettings } from "../context/SettingsContext.jsx";
+import { COACH_MARKS, markCoachMarksSeen } from "../features/settings/preferences.js";
 import { useGamePolling } from "../features/game/useGamePolling.js";
 import { useChatHistory } from "../features/game/useChatHistory.js";
 import { useDrawClaims } from "../features/game/useDrawClaims.js";
@@ -29,6 +34,9 @@ export default function GamePage() {
   const { gameId } = useParams();
   const navigate = useNavigate();
   const { token, user } = useAuth();
+  const { coachTips, coachMarksSeen, updatePreferences } = useSettings();
+  const [completedGames, setCompletedGames] = useState(null);
+  const [hint, setHint] = useState(null);
   const socketRef = useRef(null);
   const reconnectSchedulerRef = useRef(null);
   const lastMoveNumberRef = useRef(0);
@@ -82,6 +90,13 @@ export default function GamePage() {
   const canResign = Boolean(playerColor) && game?.status === "active";
   const latestMove = moves.at(-1);
   const highlightedMove = latestMove?.fen_after_move === fen ? latestMove.move_uci : null;
+  const isPlayerTurn = Boolean(playerColor) && game?.status === "active" && game.turn_color === playerColor && boardIsCurrent;
+  const visibleDesktopPanel = desktopPanel === "tips" && !coachTips ? "moves" : desktopPanel;
+  // Coach marks run once per control during the player's first game only.
+  const pendingCoachMarks = coachTips && completedGames === 0 && game?.status === "active" && playerColor
+    ? COACH_MARKS.filter((mark) => !coachMarksSeen.includes(mark)) : [];
+  const markCoachMark = useCallback((mark) => updatePreferences((current) => markCoachMarksSeen(current, [mark])), [updatePreferences]);
+  const skipCoachMarks = useCallback(() => updatePreferences((current) => markCoachMarksSeen(current, COACH_MARKS)), [updatePreferences]);
   const noDrawClaim = Boolean(claimOptions && claimOptions.current_reasons.length === 0 && claimOptions.moves.length === 0);
   const feedback = resolveBoardFeedback({
     boardIsCurrent,
@@ -142,6 +157,15 @@ export default function GamePage() {
   }, [gameId, loadAttempt]);
 
   useGamePolling({ gameId, loadedGameId: game?.id, isGameOver, revisionRef, setGame });
+
+  useEffect(() => {
+    let active = true;
+    getMyStats().then((data) => { if (active) setCompletedGames(Number(data?.games_played ?? 0)); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  // A hint belongs to one position.
+  useEffect(() => { setHint(null); }, [fen]);
 
   useEffect(() => {
     // A missing live move can leave a newer REST state paired with an older
@@ -370,10 +394,12 @@ export default function GamePage() {
         <span>Play / Game room</span>
         <h1>Game #{gameId}</h1>
       </header>
+      {pendingCoachMarks.length > 0 && <CoachMarks pending={pendingCoachMarks} total={COACH_MARKS.length} onGotIt={markCoachMark} onSkip={skipCoachMarks} />}
       <div className="game-board-column">
-        <div className="game-board-shell">
+        <div className="game-board-shell" data-coach="board">
           <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove} /> :
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove}
+            markedSquares={hint && coachTips ? { [hint]: "hint" } : null} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
           <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
@@ -480,12 +506,16 @@ export default function GamePage() {
           )}
         </section>
         <div className="game-information-panel">
-        <nav className="game-desktop-tabs" aria-label="Game information">
-          <button type="button" className="secondary-button" aria-pressed={desktopPanel === "moves"} onClick={() => setDesktopPanel("moves")}>Moves</button>
-          <button type="button" className="secondary-button" aria-pressed={desktopPanel === "chat"} onClick={() => setDesktopPanel("chat")}>Chat</button>
+        <nav className="game-desktop-tabs" aria-label="Game information" data-coach="tips">
+          <button type="button" className="secondary-button" aria-pressed={visibleDesktopPanel === "moves"} onClick={() => setDesktopPanel("moves")}>Moves</button>
+          <button type="button" className="secondary-button" aria-pressed={visibleDesktopPanel === "chat"} onClick={() => setDesktopPanel("chat")}>Chat</button>
+          {coachTips && <button type="button" className="secondary-button" aria-pressed={visibleDesktopPanel === "tips"} onClick={() => setDesktopPanel("tips")}>Tips</button>}
         </nav>
-        <div hidden={desktopPanel !== "moves"}><MoveHistory moves={moves} /></div>
-        <div hidden={desktopPanel !== "chat"}>
+        <div hidden={visibleDesktopPanel !== "moves"}><MoveHistory moves={moves} /></div>
+        {coachTips && <div hidden={visibleDesktopPanel !== "tips"}>
+          <TipsPanel fen={fen} playerColor={playerColor} isPlayerTurn={isPlayerTurn} isGameOver={isGameOver} hintActive={Boolean(hint)} onHint={setHint} />
+        </div>}
+        <div hidden={visibleDesktopPanel !== "chat"}>
         <ChatBox
           messages={olderMessages ?? messages}
           onLoadOlder={loadOlder}

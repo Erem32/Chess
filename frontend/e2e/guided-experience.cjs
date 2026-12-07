@@ -13,6 +13,21 @@ const lessons = [
   { id: 'lesson-castle', fen: START, instruction: 'Castle.', title: 'Castling', topic_group: 'Special moves', summary: 'Tuck the king away' }
 ];
 
+const OPENING_MOVES = [
+  ['e2e4', 'e4', 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'],
+  ['e7e5', 'e5', 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'],
+  ['g1f3', 'Nf3', 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2'],
+  ['b8c6', 'Nc6', 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3']
+].map(([move_uci, move_san, fen_after_move], index) => ({ id: index + 1, move_number: index + 1, move_uci, move_san, fen_after_move }));
+const squareStyle = (page, square) => page.locator(`[data-square="${square}"]`).evaluate((element) => {
+  const nodes = [element.parentElement, element, ...element.querySelectorAll('*')].filter(Boolean);
+  return nodes.map((node) => node.getAttribute('style') ?? '').join(' ');
+});
+const activeGame = {
+  id: 5, status: 'active', result: null, current_fen: OPENING_MOVES.at(-1).fen_after_move, turn_color: 'white', started_at: '2026-12-07T18:20:00', finished_at: null,
+  players: [{ user_id: 7, username: 'newcomer', color: 'white', result: null }, { user_id: 8, username: 'Rival', color: 'black', result: null }]
+};
+
 function api(state) {
   return (route) => {
     const url = new URL(route.request().url());
@@ -23,6 +38,9 @@ function api(state) {
     if (path === '/api/v1/games/my-active') return route.fulfill({ status: 204 });
     if (path === '/api/v1/games/my-history') return json({ games: state.history, next_before_id: null });
     if (path === '/api/v1/matchmaking/status') return json({ status: 'idle' });
+    if (path === '/api/v1/games/5') return json(activeGame);
+    if (path === '/api/v1/games/5/moves') return json({ moves: OPENING_MOVES });
+    if (path === '/api/v1/games/5/chat') return json({ messages: [] });
     if (path === '/api/v1/practice/exercises') return json(url.searchParams.get('kind') === 'lesson' ? lessons : []);
     if (path === '/api/v1/practice/exercises/lesson-pawn/attempt') {
       const move = route.request().postDataJSON().move_uci;
@@ -100,11 +118,50 @@ function api(state) {
     await page.getByRole('heading', { name: 'Play online' }).waitFor();
     assert.equal(await page.getByRole('region', { name: 'Start here' }).count(), 0);
 
+    // Game room: first-game coach marks, then the Tips tab and board assists.
+    await page.routeWebSocket(/\/ws\/games\//, (ws) => { ws.onMessage(() => {}); });
+    await page.goto(`${baseURL}/games/5`);
+    const coach = page.getByRole('dialog', { name: 'Tip 1 of 3' });
+    await coach.waitFor();
+    await page.locator('[data-square="f1"]').click();
+    assert.match(await squareStyle(page, 'f1'), /0px 0px 0px 4px inset/, 'board input works while a coach mark is open');
+    await coach.getByRole('button', { name: 'Got it' }).click();
+    const second = page.getByRole('dialog', { name: 'Tip 2 of 3' });
+    await second.getByText('Offer draw asks your opponent for a tie.', { exact: false }).waitFor();
+    await second.getByRole('button', { name: 'Skip tips' }).click();
+    assert.equal(await page.getByRole('dialog', { name: /Tip \d of 3/ }).count(), 0);
+    await page.reload();
+    await page.getByRole('button', { name: 'Tips', exact: true }).waitFor();
+    assert.equal(await page.getByRole('dialog', { name: /Tip \d of 3/ }).count(), 0, 'skipped coach marks do not return');
+
+    await page.getByRole('button', { name: 'Tips', exact: true }).click();
+    const tips = page.getByRole('region', { name: 'Develop a bishop' });
+    await tips.getByText('Opening tip · Move 3').waitFor();
+    await tips.getByRole('button', { name: 'Show a hint' }).click();
+    assert.match(await squareStyle(page, 'f1'), /211, 235, 145|d3eb91/, 'hint marks the bishop');
+    await tips.getByRole('button', { name: 'Why?' }).click();
+    assert.equal(await tips.getByRole('button', { name: 'Why?' }).getAttribute('aria-expanded'), 'true');
+    await tips.getByText('Once the bishop leaves', { exact: false }).waitFor();
+
+    await page.locator('[data-square="f1"]').click();
+    await page.locator('[data-square="c4"] [style*="radial-gradient"]').first().waitFor();
+    await tips.getByLabel('Show legal moves').uncheck();
+    assert.equal(await page.locator('[data-square="c4"] [style*="radial-gradient"]').count(), 0, 'dots removed');
+    await page.locator('[data-square="g1"]').click();
+    await page.locator('[data-square="f1"]').click();
+    assert.match(await squareStyle(page, 'f1'), /0px 0px 0px 4px inset/, 'selected piece is still outlined');
+
+    await page.goto(`${baseURL}/settings`);
+    await page.getByLabel('Coach tips').uncheck();
+    await page.goto(`${baseURL}/games/5`);
+    await page.getByRole('button', { name: 'Moves', exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Tips', exact: true }).count(), 0, 'Tips tab hidden when coach tips are off');
+
     // Returning players with completed games never see the guide.
     await page.evaluate(() => localStorage.clear());
     await page.evaluate(() => localStorage.setItem('access_token', 'test-token'));
     state.completedGames = 4;
-    await page.reload();
+    await page.goto(`${baseURL}/dashboard`);
     await page.getByRole('heading', { name: 'Play overview' }).waitFor();
     assert.equal(await page.getByRole('region', { name: 'Start here' }).count(), 0);
 
