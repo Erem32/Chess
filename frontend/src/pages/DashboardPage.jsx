@@ -369,7 +369,7 @@ export default function DashboardPage() {
       <div className="dashboard-grid" inert={showDesktopQueue || undefined} aria-hidden={showDesktopQueue || undefined}>
         <div className="dashboard-main">
           {showGuide ? <StartGuide guide={guide} onStep={handleGuideStep} onHide={() => setPreference("startGuideHidden", true)} busyStep={isJoining ? "game" : null} error={error} status={status} /> :
-          <section className="panel dashboard-card dashboard-play-card">
+          <section className="panel dashboard-card dashboard-play-card" data-tour="find-game">
             <div className="dashboard-position-preview">
               {checkingActiveGame ? <LoadingPlaceholder variant="board" label="Loading active game" /> : activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}
                 playerColor={formatPlayerColor(activeGame, user?.id).toLowerCase() === "black" ? "black" : "white"} isInteractive={false} />

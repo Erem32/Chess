@@ -147,10 +147,8 @@ export default function PuzzlesPage() {
         {status !== "playing" && nextPuzzle && <button type="button" onClick={() => selectPuzzle(nextPuzzle)}>Next puzzle <UiIcon name="arrow" /></button>}
         <button type="button" className="secondary-button" onClick={() => selectPuzzle(selected)}><UiIcon name="refresh" /> Retry</button>
       </>}
-      renderAfter={({ status, hintsUsed, insight }) => status !== "playing" && <>
-        <WhyItWorks text={insight?.whyItWorks} pattern={insight?.pattern} hintsUsed={hintsUsed} />
-        {selected.source_url && <p className="puzzle-source"><a href={selected.source_url} target="_blank" rel="noreferrer noopener">View original puzzle on Lichess</a></p>}
-        <KeepGoing puzzles={keepGoing(catalog, selected, completed)} titleFor={(puzzle) => TITLES[puzzle.id] ?? `Puzzle ${catalog.indexOf(puzzle) + 1}`} onSelect={selectPuzzle} />
-      </>} />}
+      renderInsight={({ hintsUsed, insight }) => <WhyItWorks text={insight?.whyItWorks} pattern={insight?.pattern} hintsUsed={hintsUsed} />}
+      renderNext={() => <KeepGoing puzzles={keepGoing(catalog, selected, completed)} titleFor={(puzzle) => TITLES[puzzle.id] ?? `Puzzle ${catalog.indexOf(puzzle) + 1}`} onSelect={selectPuzzle} />}
+      renderAfter={({ status }) => status !== "playing" && selected.source_url && <p className="puzzle-source"><a href={selected.source_url} target="_blank" rel="noreferrer noopener">View original puzzle on Lichess</a></p>} />}
   </section>;
 }

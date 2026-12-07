@@ -1,5 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+
+import { getMyStats } from "./api/auth.js";
+import { getMyActiveGame, getMyHistory } from "./api/games.js";
+import { GuidedTour, WelcomeModal } from "./components/WelcomeTour.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
+import { useSettings } from "./context/SettingsContext.jsx";
+import GlossaryPage from "./pages/GlossaryPage.jsx";
 
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -35,12 +42,42 @@ export default function App() {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
+  // First visit: a welcome modal for new players, and a replayable four-step tour.
+  const { token, user } = useAuth();
+  const { tourSeen, setPreference } = useSettings();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [tourStep, setTourStep] = useState(null);
+  const [newPlayer, setNewPlayer] = useState(false);
+  useEffect(() => {
+    if (!token || !user?.id || tourSeen) return undefined;
+    let active = true;
+    // Only players with no games at all count as new; others never see the welcome.
+    Promise.all([getMyStats(), getMyHistory({ limit: 1 }), getMyActiveGame()]).then(([stats, history, activeGame]) => {
+      if (!active) return;
+      const isNew = Number(stats?.games_played ?? 0) === 0 && (history?.games ?? []).length === 0 && !activeGame?.id;
+      if (isNew) setNewPlayer(true);
+      else setPreference("tourSeen", true);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [token, user?.id, tourSeen, setPreference]);
+  const showWelcome = Boolean(token && user && !tourSeen && newPlayer && tourStep === null && !["/login", "/register"].includes(pathname));
+  const startTour = useCallback(() => {
+    setPreference("tourSeen", true);
+    navigate("/dashboard");
+    setTourStep(0);
+  }, [navigate, setPreference]);
+  const closeTour = useCallback(() => setTourStep(null), []);
+
   return (
     <div className="app-shell">
       <Navbar
         theme={theme}
         onToggleTheme={() => setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"))}
+        onReplayTour={startTour}
       />
+      {showWelcome && <WelcomeModal onStart={startTour} onSkip={() => setPreference("tourSeen", true)} />}
+      {tourStep !== null && token && <GuidedTour step={tourStep} onStep={setTourStep} onClose={closeTour} />}
       <main className="page">
         <Routes>
           {PuzzleLevelPreview && <Route path="/dev/redesign/puzzle-levels" element={<Suspense fallback={<p>Loading preview…</p>}><PuzzleLevelPreview /></Suspense>} />}
@@ -48,6 +85,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/settings" element={<SettingsPage theme={theme} onThemeChange={setTheme} />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/glossary" element={<GlossaryPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/dashboard"

@@ -12,6 +12,7 @@ import { useSettings } from "../context/SettingsContext.jsx";
 import { lessonPlan, loadLessonProgress, markLessonCompleted, markLessonStarted, topicCounts } from "../features/lessons/lessonProgress.js";
 import { useCatalogPageSize } from "../features/study/useCatalogPageSize.js";
 import "./LessonsPage.css";
+import GlossaryText from "../components/GlossaryText.jsx";
 
 const ASSIST_AFTER_WRONG = 2;
 const SOLUTION_AFTER_WRONG = 3;
@@ -31,7 +32,7 @@ export default function PracticePage({ title, singular, loadExercises }) {
   const [lessons, setLessons] = useState(null);
   const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(0);
-  const [topic, setTopic] = useState(undefined);
+  const [topic, setTopic] = useState(null);
   const [fen, setFen] = useState("");
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
@@ -55,8 +56,8 @@ export default function PracticePage({ title, singular, loadExercises }) {
 
   const plan = useMemo(() => lessonPlan(lessons, progress), [lessons, progress]);
   const counts = useMemo(() => topicCounts(lessons), [lessons]);
-  // Start with the topic of the next lesson to take; selecting it again shows all.
-  const activeTopic = topic !== undefined ? topic : (counts.length ? (plan.start ?? lessons?.[0])?.topic_group ?? null : null);
+  // All lessons are listed until a topic chip is chosen; choosing it again shows all.
+  const activeTopic = topic ?? null;
 
   function selectLesson(lesson) {
     revision.current += 1;
@@ -203,7 +204,7 @@ export default function PracticePage({ title, singular, loadExercises }) {
           <div className="lesson-copy">
             <span className="study-card-index">{singular} {String(selectedIndex + 1).padStart(2, "0")} / {String(lessons.length).padStart(2, "0")}</span>
             <h2>{lessonTitle(selected)}</h2>
-            <p className="study-instruction">{selected.instruction}</p>
+            <p className="study-instruction"><GlossaryText text={selected.instruction} /></p>
             <div className="study-feedback-slot" role="status">
               {(pending || feedback) && <p className={`study-feedback${complete ? " is-success" : ""}`}>{pending ? "Checking move..." : feedback}</p>}
               {assistText && !pending && !complete && <p className="study-feedback">{assistText}</p>}

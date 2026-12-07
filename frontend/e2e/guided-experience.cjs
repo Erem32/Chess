@@ -10,7 +10,7 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const lessons = [
   { id: 'lesson-pawn', fen: START, instruction: 'Pawn: Move the pawn from e2 to e4.', title: 'Pawn', topic_group: 'Basics', summary: 'Advance one or two squares', intro: 'Learn when a pawn can advance two squares.' },
-  { id: 'lesson-knight', fen: START, instruction: 'Knight: Move a knight.', title: 'Knight', topic_group: 'Basics', summary: 'The L-shaped jump' },
+  { id: 'lesson-knight', fen: START, instruction: 'Knight: Play Nc3 to bring a knight out.', title: 'Knight', topic_group: 'Basics', summary: 'The L-shaped jump' },
   { id: 'lesson-castle', fen: START, instruction: 'Castle.', title: 'Castling', topic_group: 'Special moves', summary: 'Tuck the king away' }
 ];
 
@@ -92,8 +92,17 @@ function api(state) {
     await page.addInitScript(() => localStorage.setItem('access_token', 'test-token'));
     await page.route('**/api/v1/**', api(state));
 
-    // A new player sees the start guide with the lesson step highlighted.
+    // First visit: the welcome modal; skipping it is remembered.
     await page.goto(`${baseURL}/dashboard`);
+    const welcome = page.getByRole('dialog', { name: 'Welcome to szachy2.pl' });
+    await welcome.getByText('Take a 60-second tour, or jump straight in.').waitFor();
+    await welcome.getByRole('button', { name: 'I know chess, skip' }).click();
+    await welcome.waitFor({ state: 'hidden' });
+    await page.reload();
+    await page.getByRole('heading', { name: 'Welcome, newcomer' }).waitFor();
+    assert.equal(await welcome.count(), 0, 'the welcome modal never repeats');
+
+    // A new player sees the start guide with the lesson step highlighted.
     const guide = page.getByRole('region', { name: 'Start here' });
     await guide.waitFor();
     await page.getByRole('heading', { name: 'Welcome, newcomer' }).waitFor();
@@ -129,14 +138,25 @@ function api(state) {
     const startCard = page.getByRole('complementary', { name: 'Start here' });
     await startCard.getByRole('heading', { name: 'Knight' }).waitFor();
     await page.getByRole('button', { name: 'Lesson 2: Knight' }).getByText('Start here').waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Basics · 2' }).getAttribute('aria-pressed'), 'true');
-    await page.getByRole('button', { name: 'Basics · 2' }).click();
+    assert.equal(await page.getByRole('button', { name: 'Basics · 2' }).getAttribute('aria-pressed'), 'false', 'all lessons are listed by default');
+    await page.getByRole('button', { name: 'Special moves · 1' }).click();
     await page.getByRole('button', { name: 'Lesson 3: Castling' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Lesson 1: Pawn' }).count(), 0, 'the chip filters the table');
+    await page.getByRole('button', { name: 'Special moves · 1' }).click();
+    await page.getByRole('button', { name: 'Lesson 1: Pawn' }).waitFor();
     await page.getByRole('link', { name: 'Lessons', exact: true }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Puzzles', exact: true }).getAttribute('aria-describedby'), 'study-tab-puzzles-subtitle');
 
     // Opening lesson 2 without finishing it turns the start card into "Continue".
+    // Its instruction wraps notation in a glossary term.
     await page.getByRole('button', { name: 'Lesson 2: Knight' }).click();
+    const term = page.getByRole('button', { name: 'Nc3' });
+    await term.focus();
+    const tip = page.getByRole('status').filter({ hasText: 'The first letter is the piece (none means pawn), then the square it lands on.' });
+    await tip.waitFor();
+    assert.equal(await tip.getByRole('link', { name: 'Open glossary' }).getAttribute('href'), '/glossary#notation');
+    await page.keyboard.press('Escape');
+    await tip.waitFor({ state: 'hidden' });
     await page.getByRole('button', { name: 'All lessons' }).click();
     await page.getByRole('complementary', { name: 'Continue' }).waitFor();
 
@@ -212,7 +232,7 @@ function api(state) {
     const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
     await phone.addInitScript(() => {
       localStorage.setItem('access_token', 'test-token');
-      if (!localStorage.getItem('preferences:v1:user:7')) localStorage.setItem('preferences:v1:user:7', JSON.stringify({ coachMarksSeen: ['board', 'actions', 'tips'] }));
+      if (!localStorage.getItem('preferences:v1:user:7')) localStorage.setItem('preferences:v1:user:7', JSON.stringify({ coachMarksSeen: ['board', 'actions', 'tips'], tourSeen: true }));
     });
     const mobile = await phone.newPage();
     await mobile.route('**/api/v1/**', api(state));
@@ -335,6 +355,27 @@ function api(state) {
     await page.getByText('Game aborted.').filter({ visible: true }).waitFor();
     assert.equal(await page.getByRole('region', { name: 'Game summary' }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Review game' }).count(), 0);
+
+    // Help menu: replay the four-step tour (Esc ends it) and open the glossary.
+    await page.goto(`${baseURL}/history`);
+    await page.locator('.nav-account summary').click();
+    const menu = page.locator('.nav-account-menu');
+    assert.deepEqual(await menu.locator('a, button').allInnerTexts(), ['Settings', 'Replay the tour', 'Chess glossary', 'Log out']);
+    await menu.getByRole('button', { name: 'Replay the tour' }).click();
+    await page.waitForURL('**/dashboard');
+    for (const [index, title] of ['Study room', 'Find a game', 'History', 'Settings'].entries()) {
+      const stepDialog = page.getByRole('dialog', { name: title });
+      await stepDialog.getByText(`Step ${index + 1} of 4`).waitFor();
+      if (index < 3) await stepDialog.getByRole('button', { name: 'Next' }).click();
+    }
+    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('dialog', { name: 'History' }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('dialog', { name: 'History' }).count(), 0);
+    await page.locator('.nav-account summary').click();
+    await menu.getByRole('link', { name: 'Chess glossary' }).click();
+    await page.getByRole('heading', { name: 'Chess glossary' }).waitFor();
+    for (const heading of ['Pieces', 'Notation', 'Check and checkmate', 'Castling', 'En passant', 'Promotion']) await page.getByRole('heading', { name: heading }).waitFor();
 
     // Returning players with completed games never see the guide.
     await page.evaluate(() => localStorage.clear());

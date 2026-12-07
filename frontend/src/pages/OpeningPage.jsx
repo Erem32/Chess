@@ -11,6 +11,7 @@ import { useCatalogPageSize } from "../features/study/useCatalogPageSize.js";
 import { loadOpeningProgress, saveOpeningProgress } from "../features/opening/openingProgress.js";
 import "./LessonsPage.css";
 import "./OpeningPage.css";
+import GlossaryText, { GlossaryMove } from "../components/GlossaryText.jsx";
 
 function browserStorage() {
   try {
@@ -166,8 +167,8 @@ function OpeningDetails({ opening, completed, onComplete }) {
       <div className="lesson-copy">
         <span className="study-card-index">{opening.line} · STEP {step} / {lastStep}</span>
         <h2>{opening.title}</h2>
-        <p className="guide-move">{moveLabel(step, current.move)}</p>
-        <p className="study-instruction replay-explanation" aria-live="polite">{current.explanation}</p>
+        <p className="guide-move">{current.move ? <GlossaryMove label={moveLabel(step, current.move)} /> : moveLabel(step, current.move)}</p>
+        <p className="study-instruction replay-explanation" aria-live="polite"><GlossaryText text={current.explanation} /></p>
         <div className="actions study-actions">
           <button type="button" className="secondary-button" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}><UiIcon name="back" /> Previous</button>
           <button type="button" disabled={step === lastStep} onClick={nextMove}>Next move <UiIcon name="arrow" /></button>

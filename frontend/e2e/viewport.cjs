@@ -1,5 +1,6 @@
 // Uses real content and registers a user; run only against disposable data.
 const { chromium } = require('playwright-core');
+const { skipFirstRunHelp } = require('./onboarding.cjs');
 const { randomBytes } = require('node:crypto');
 const assert = require('node:assert/strict');
 const baseURL = process.env.CHESS_E2E_FRONTEND_URL;
@@ -22,7 +23,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByLabel('Username or email').fill(name);
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.getByRole('heading', { name: 'Play overview' }).waitFor();
+    await skipFirstRunHelp(page);
     async function fits(label) {
       const size = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, viewport: innerHeight, width: innerWidth, board: document.querySelector('.board-wrap').getBoundingClientRect().height }));
       assert.ok(size.page <= size.viewport + 1, `${label}: page ${size.page}px exceeds viewport ${size.viewport}px`);

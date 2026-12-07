@@ -1,5 +1,6 @@
 // Uses real learning content and registers a user; use a disposable database.
 const { chromium } = require('playwright-core');
+const { skipFirstRunHelp } = require('./onboarding.cjs');
 const { randomBytes } = require('node:crypto');
 const assert = require('node:assert/strict');
 const baseURL = process.env.CHESS_E2E_FRONTEND_URL;
@@ -22,7 +23,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByLabel('Username or email').fill(name);
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Login', exact: true }).click();
-    await page.getByRole('heading', { name: 'Play overview' }).waitFor();
+    await skipFirstRunHelp(page);
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       for (const label of ['lessons', 'puzzles', 'opening', 'examples']) {
@@ -71,7 +72,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByText('Solution · Step 0 / 1').waitFor();
     await page.getByRole('button', { name: 'Next move' }).click();
     await page.getByText('White: Rxd4').waitFor();
-    await page.getByText('Puzzle 1 / 103 · 0 solved').waitFor();
+    await page.getByText('Puzzle 1 / 104 · 0 solved').waitFor();
     await page.getByRole('button', { name: 'All puzzles' }).click();
     await openCatalogItem('Puzzle 4: White to move: find the best continuation.');
     await page.getByRole('button', { name: 'Hint', exact: true }).click();
@@ -85,12 +86,12 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.locator('[data-square="d8"]').click();
     await page.getByText('Puzzle solved!').waitFor();
     await page.reload();
-    await page.getByText('1 / 103 solved').waitFor();
+    await page.getByText('1 / 104 solved').waitFor();
     await openCatalogItem('Puzzle 7: Black to move: find the best continuation.');
     await page.getByRole('button', { name: 'Reveal solution' }).click();
     await page.getByRole('button', { name: 'Next move' }).click();
     await page.getByText('Black: Rh4#').waitFor();
-    await page.getByText('Puzzle 7 / 103 · 1 solved').waitFor();
+    await page.getByText('Puzzle 7 / 104 · 1 solved').waitFor();
     await page.goto(`${baseURL}/examples`);
     await openCatalogItem('En passant');
     await page.getByRole('button', { name: 'Next', exact: true }).click();

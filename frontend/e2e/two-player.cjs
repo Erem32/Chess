@@ -1,5 +1,6 @@
 // Run only against a disposable backend and database: this registers two users.
 const { chromium } = require('playwright-core');
+const { skipFirstRunHelp } = require('./onboarding.cjs');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 
@@ -57,7 +58,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
       await page.getByLabel('Username or email').fill(name);
       await page.getByLabel('Password', { exact: true }).fill('test-password');
       await page.getByRole('button', { name: 'Login', exact: true }).click();
-      await page.getByRole('heading', { name: 'Play overview' }).waitFor();
+      await skipFirstRunHelp(page);
       return page;
     }
     const white = await register(`white${suffix}`);
@@ -114,26 +115,33 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await black.setViewportSize({ width: 1440, height: 900 });
     await white.setViewportSize({ width: 1440, height: 900 });
     // Mobile panel choices must expose their selected state to assistive technology.
+    // The phone layout keeps squares at least 44px wide (edge-to-edge board), so the
+    // page may scroll vertically; game actions stay reachable and nothing overflows sideways.
     await black.setViewportSize({ width: 390, height: 844 });
     await black.locator('.mobile-board-feedback').getByText("Waiting for your opponent's move.", { exact: true }).waitFor();
-    await black.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight + 1);
-    await black.setViewportSize({ width: 390, height: 700 });
-    await black.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight + 1);
+    for (const height of [844, 700]) {
+      await black.setViewportSize({ width: 390, height });
+      assert.ok(await black.evaluate(() => document.querySelector('[data-square="a8"]').getBoundingClientRect().width >= 44), 'phone squares are at least 44px');
+      const actionsButton = black.getByRole('button', { name: 'Game actions', exact: true });
+      await actionsButton.scrollIntoViewIfNeeded();
+      assert.ok(await actionsButton.isVisible(), 'game actions are reachable');
+      assert.equal(await black.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
     await black.setViewportSize({ width: 390, height: 844 });
-    const mobileNav = black.getByRole('region', { name: 'Game panels' });
-    const playersTab = mobileNav.getByRole('button', { name: 'Players' });
+    const mobileNav = black.getByRole('navigation', { name: 'Game panels' });
     const movesTab = mobileNav.getByRole('button', { name: 'Moves' });
     const chatTab = mobileNav.getByRole('button', { name: 'Chat' });
-    assert.equal(await playersTab.getAttribute('aria-pressed'), 'true');
-    assert.equal(await movesTab.getAttribute('aria-pressed'), 'false');
-    await movesTab.focus();
-    await black.keyboard.press('Enter');
+    const tipsTab = mobileNav.getByRole('button', { name: 'Tips' });
     assert.equal(await movesTab.getAttribute('aria-pressed'), 'true');
-    assert.equal(await playersTab.getAttribute('aria-pressed'), 'false');
+    assert.equal(await tipsTab.getAttribute('aria-pressed'), 'false');
+    await tipsTab.focus();
+    await black.keyboard.press('Enter');
+    assert.equal(await tipsTab.getAttribute('aria-pressed'), 'true');
+    assert.equal(await movesTab.getAttribute('aria-pressed'), 'false');
     await chatTab.focus();
     await black.keyboard.press('Space');
     assert.equal(await chatTab.getAttribute('aria-pressed'), 'true');
-    assert.equal(await movesTab.getAttribute('aria-pressed'), 'false');
+    assert.equal(await tipsTab.getAttribute('aria-pressed'), 'false');
     assert.equal(await black.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await black.setViewportSize({ width: 1440, height: 900 });
     await white.waitForFunction(() => document.querySelector('#game-board-square-e2 [role=button]')?.getAttribute('aria-disabled') === 'false');

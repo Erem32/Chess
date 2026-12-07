@@ -24,7 +24,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
 import { COACH_MARKS, markCoachMarksSeen, recordTouchGame, shouldConfirmMoves } from "../features/settings/preferences.js";
 import { routeBoardMove } from "../features/game/confirmMove.js";
-import { useTouchDevice } from "../features/game/useTouchDevice.js";
+import { useMediaQuery, useTouchDevice } from "../features/game/useTouchDevice.js";
 import { moveLabel, uciArrow } from "../features/review/review.js";
 import { useGamePolling } from "../features/game/useGamePolling.js";
 import { useChatHistory } from "../features/game/useChatHistory.js";
@@ -79,6 +79,8 @@ export default function GamePage() {
   const [analysis, setAnalysis] = useState(null);
   const [showFinalPosition, setShowFinalPosition] = useState(false);
   const isTouch = useTouchDevice();
+  // Phone controls exist only at the compact breakpoint, so desktop has one copy of each panel.
+  const isCompact = useMediaQuery("(max-width: 1100px)");
   const [desktopPanel, setDesktopPanel] = useState("moves");
   const { options: claimOptions, selectedMove: claimMove, setSelectedMove: setClaimMove, busy: claimBusy, checkClaim: handleCheckClaim, claimDraw: handleClaimDraw, closeClaim } = useDrawClaims({ gameId, fen, gameStatus: game?.status, revisionRef, setGame, setError, setInfo });
   const isGameOver = game && game.status !== "active" && game.status !== "waiting";
@@ -493,7 +495,7 @@ export default function GamePage() {
             <button type="button" onClick={() => setLoadAttempt((current) => current + 1)}>Retry loading game</button>
           )}
         </section>
-        <div className="mobile-game-controls">
+        {isCompact && <div className="mobile-game-controls">
           {isGameOver && summaryCards}
           <nav className="mobile-game-nav" aria-label="Game panels" data-coach="tips">
             {[["moves", "Moves"], ["chat", "Chat"], ...(coachTips ? [["tips", "Tips"]] : [])].map(([value, label]) => <button key={value} type="button"
@@ -532,7 +534,7 @@ export default function GamePage() {
             )}
           </section>
           <GameActionsSheet open={actionsOpen} onClose={() => setActionsOpen(false)} actions={sheetActions} />
-        </div>
+        </div>}
       </div>
       <aside className="game-side-column desktop-game-sidebar">
         <section className={`panel board-feedback-panel desktop-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>

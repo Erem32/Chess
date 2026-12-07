@@ -11,7 +11,7 @@ const OPPONENT_REPLY_DELAY_MS = 850;
 //   hint(moves) -> { piece, square }
 //   solution(moves) -> { steps: [{ fen, move? }], explanation? }
 // Remount it (with a new key) to retry from the start.
-export default function PuzzleExercise({ startFen, playerColor, meta, title, instruction, adapter, onSolved, onError, renderActions, renderAfter, className = "" }) {
+export default function PuzzleExercise({ startFen, playerColor, meta, title, instruction, adapter, onSolved, onError, renderActions, renderInsight, renderNext, renderAfter, className = "" }) {
   const [fen, setFen] = useState(startFen);
   const [moves, setMoves] = useState([]);
   const [feedback, setFeedback] = useState("");
@@ -119,6 +119,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
   const reviewMove = reviewStep > 0 ? review?.steps[reviewStep].move : null;
   const reviewColor = previousReviewFen?.split(" ")[1] === "b" ? "Black" : "White";
   const state = { status, hintsUsed, insight };
+  const next = status !== "playing" ? renderNext?.(state) : null;
 
   return <div className={`lesson-exercise ${className}`.trim()}>
     <div className="lesson-board"><ChessBoard palette="study" playPieces fen={fen} playerColor={playerColor}
@@ -132,6 +133,7 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
         {pending && !feedback && <p className="study-feedback">Checking...</p>}
         {hint && <p className="study-feedback">{hint}</p>}
         {feedback && <p className={`study-feedback${status === "solved" ? " is-success" : ""}`}>{feedback}</p>}
+        {status === "solved" && renderInsight?.(state)}
       </div>
       <div className="actions study-actions">
         {status === "playing" && <><button type="button" className="secondary-button" onClick={showHint} disabled={pending}>Hint</button>
@@ -146,7 +148,8 @@ export default function PuzzleExercise({ startFen, playerColor, meta, title, ins
           <button type="button" className="secondary-button" disabled={reviewStep === 0} onClick={() => changeReviewStep(reviewStep - 1)}><UiIcon name="back" /> Previous move</button>
           <button type="button" disabled={reviewStep === review.steps.length - 1} onClick={() => changeReviewStep(reviewStep + 1)}>Next move <UiIcon name="arrow" /></button>
         </div>
-      </section>}</div>
+        {reviewStep === review.steps.length - 1 && renderInsight?.(state)}
+      </section>}{next}</div>
       {renderAfter?.(state)}
     </div>
   </div>;
