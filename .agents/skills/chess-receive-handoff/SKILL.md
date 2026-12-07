@@ -5,7 +5,7 @@ description: Recover and inspect Chess project handoff branches or a Git bundle 
 
 # Receive a Chess handoff
 
-Read `AGENTS.md`, `docs/IMPLEMENTATION_PROGRESS.md`, `docs/IMPROVEMENT_PLAN.md`, and `docs/HUMAN_HANDOFF.md`. Discover actual remote refs or inspect the supplied bundle; local paths and hashes in a checkpoint may have changed. Verify the remote and sender's intended integration branch and preserve all existing local work.
+Read `AGENTS.md` and `docs/IMPLEMENTATION_PROGRESS.md`. Discover actual remote refs or inspect the supplied bundle; local paths and hashes in a checkpoint may have changed. Verify the remote and sender's intended integration branch and preserve all existing local work.
 
 Fetch the relevant named branches without overwriting local work, or verify and fetch named refs from the supplied bundle. Compare each branch's ancestry and diffs against the integration branch. WIP branches are snapshots, not completed or tested changes. Review potential secrets, untracked or private artifacts not included, migration effects, dependencies, merge conflicts, and tests before applying anything. Do not merge a branch merely because it exists.
 

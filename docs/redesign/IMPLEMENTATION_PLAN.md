@@ -11,14 +11,12 @@ Use [chess-redesign.pdf](chess-redesign.pdf) as the visual reference. Prioritize
 
 ## Study
 
-- Continue comparing catalogue and activity details and feedback states with the PDF.
 - Compare representative catalogue and activity screens, including feedback states, with the PDF; finish remaining visual differences for openings, puzzles, lessons and examples.
 - Define puzzle difficulty thresholds and unrated handling, connect the difficulty filter to real data, test it and remove the `/dev/redesign/puzzle-levels` mock.
 
 ## Account and final review
 
 - Continue checking loading, error and content-change transitions for layout shifts, particularly outside the catalogue and game flows covered by the browser checks.
-- Continue reviewing authentication and settings in both themes against pages 68–72.
 - Complete visual and behavior review of login, registration and settings against pages 68–72.
 - Review both themes and representative loading, empty and error states. Preserve existing routes, preferences, progress and game behavior.
 - Run frontend tests, lint, build and relevant browser checks in batches. Use disposable data for game checks; verify PostgreSQL migrations or concurrency separately when needed. Run backend checks if backend behavior changes.

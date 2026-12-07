@@ -27,7 +27,7 @@ For a guide to the folders and the path a request takes through the application,
 
 The [Project Helix scope](docs/features/README.md) links to feature references and remaining evaluation.
 
-For the development workflow, see [Contributing](CONTRIBUTING.md). For interrupted work, see the [implementation checkpoint](docs/IMPLEMENTATION_PROGRESS.md) and [human handoff guide](docs/HUMAN_HANDOFF.md). Reusable agent workflows live in `.agents/skills/`.
+For the development workflow, see [Contributing](CONTRIBUTING.md). For interrupted work, see the [implementation checkpoint](docs/IMPLEMENTATION_PROGRESS.md) and handoff skills in `.agents/skills/`.
 
 ## Run locally
 

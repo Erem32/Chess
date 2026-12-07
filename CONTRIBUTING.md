@@ -1,6 +1,6 @@
 # Contributing
 
-The project is a React/FastAPI chess application. The backend is authoritative for game state and move legality. Read [AGENTS.md](AGENTS.md), [the project structure](docs/PROJECT_STRUCTURE.md), and [the implementation checkpoint](docs/IMPLEMENTATION_PROGRESS.md) before substantial work.
+The project is a React/FastAPI chess application. The backend is authoritative for game state and move legality. See [AGENTS.md](AGENTS.md) for project rules, [project structure](docs/PROJECT_STRUCTURE.md) for code locations, and the [checkpoint](docs/IMPLEMENTATION_PROGRESS.md) when resuming long-running work.
 
 ## Start locally
 
@@ -24,10 +24,10 @@ The [two-player browser smoke test](frontend/e2e/two-player.cjs) registers accou
 
 ## Make a change
 
-1. Inspect the current branch, uncommitted files, worktrees, and the checkpoint. Preserve other people's work. Use a separate branch or worktree for independent work.
+1. Inspect current changes and the affected code. For interrupted or independent work, inspect relevant branches, worktrees and the checkpoint; preserve other people's work.
 2. Define the user-visible behavior and failure cases. Keep routes thin, put rules in backend services, and keep state transitions transactional. Never rely on frontend legality checks as authority.
-3. Add focused tests, run the relevant checks, and update the README or structure guide when contracts, behavior, setup, or files change. For database changes, create and review an Alembic migration; test against a disposable PostgreSQL database.
-4. Review the diff for unrelated work, secrets, and generated files. Make small descriptive commits with their tests and documentation. Describe what changed, how it was tested, and any remaining limitations when requesting review.
-5. For long-running roadmap work, update the checkpoint after each increment. For interrupted work, use the [handoff guide](docs/HUMAN_HANDOFF.md) and the repository skills under `.agents/skills/`.
+3. Add focused tests, run relevant checks in batches, and update affected documentation. For database changes, create and review an Alembic migration; test against a disposable PostgreSQL database.
+4. Review the diff for unrelated work, secrets and generated files. Make cohesive descriptive commits when authorized, and report checks and limitations.
+5. Keep the checkpoint current for long-running work. For interrupted work, use the handoff skills under `.agents/skills/`.
 
 Do not force-push, deploy, or change production data without the appropriate authorization. Follow the project scope rules in `AGENTS.md` and ask about consequential product decisions.

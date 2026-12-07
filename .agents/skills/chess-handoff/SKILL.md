@@ -5,7 +5,7 @@ description: Preserve and transfer interrupted Chess repository work, including 
 
 # Hand off interrupted Chess work
 
-Read `AGENTS.md`, `docs/IMPLEMENTATION_PROGRESS.md`, and `docs/HUMAN_HANDOFF.md`. The repository and Git are the evidence; prior conversation may be unavailable. Follow the human guide for the full recovery procedure.
+Read `AGENTS.md` and `docs/IMPLEMENTATION_PROGRESS.md`. The repository and Git are the evidence; prior conversation may be unavailable.
 
 1. Inspect every relevant worktree and branch, the index, untracked files, merge/rebase state, stashes, recent commits, and the actual remote refs. Do not assume the current worktree contains all work. Avoid printing credentials or private data.
 2. Identify the owner and purpose of each change. Preserve staged versus unstaged and conflicts as needed. Never reset, clean, overwrite, force-push, or delete another person's work. Check ignored and untracked items for required artifacts, but do not upload `.env`, credentials, local databases, dependencies, build outputs, private data, or other ignored files indiscriminately. Report excluded work and safe ways to transfer any genuinely necessary private artifact.
