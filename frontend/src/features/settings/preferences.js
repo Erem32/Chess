@@ -113,7 +113,9 @@ export function recordTouchGame(preferences, gameId) {
 
 // Confirmation follows the user's choice once they have changed the setting;
 // until then it is on automatically for their first touch-screen games.
+// The setting applies to touch screens only.
 export function shouldConfirmMoves(preferences, { isTouch, gameId }) {
+  if (!isTouch) return false;
   if (preferences.confirmMovesChosen || preferences.confirmMoves) return Boolean(preferences.confirmMoves);
-  return Boolean(isTouch && gameId != null && preferences.touchGames.includes(String(gameId)));
+  return Boolean(gameId != null && preferences.touchGames.includes(String(gameId)));
 }

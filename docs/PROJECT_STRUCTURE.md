@@ -104,6 +104,8 @@ Lessons, puzzles, opening guides, and teaching examples share responsive catalog
 
 On narrow screens the main navigation collapses into a menu, and practice and illustrated-guide instructions appear before the board.
 
+At the compact game breakpoint (≤1100px) the game room shows player strips around the board, three large Moves/Chat/Tips buttons and a Game actions button that opens a bottom sheet ([GameActionsSheet.jsx](../frontend/src/components/GameActionsSheet.jsx)) with Offer draw, Check draw claim and Resign; focus starts on the sheet title. At ≤560px the board runs edge to edge (about 46px squares at 375px), body text is at least 16px and action buttons are 48px high. On touch screens "Confirm move" ([confirmMove.js](../frontend/src/features/game/confirmMove.js)) holds a chosen move in a Cancel/Confirm bar before it is sent; it follows the setting once changed and is otherwise on for the first three games played on a touch screen.
+
 The main navigation marks the current page and collapses on narrow screens. Learning pages use shared board layouts; the opening selector presents a searchable list with completion filters.
 
 Initial page requests use quiet, space-reserving placeholders. The Play dashboard keeps active-game controls in its matchmaking panel, and the game screen waits for the server position before displaying a board.

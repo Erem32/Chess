@@ -78,7 +78,8 @@ test("confirm moves turns on for the first three touch games unless the user cho
   assert.equal(off.confirmMovesChosen, true);
   assert.equal(shouldConfirmMoves(off, { isTouch: true, gameId: 10 }), false);
   const on = applyPreference(preferences, "confirmMoves", true);
-  assert.equal(shouldConfirmMoves(on, { isTouch: false, gameId: 99 }), true);
+  assert.equal(shouldConfirmMoves(on, { isTouch: true, gameId: 99 }), true);
+  assert.equal(shouldConfirmMoves(on, { isTouch: false, gameId: 99 }), false, "applies to touch screens only");
 });
 
 test("the last signed-in account is used while a stored session is checked", () => {

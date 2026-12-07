@@ -11,14 +11,18 @@ import CapturedPiecesPanel from "../components/CapturedPiecesPanel.jsx";
 import ChatBox from "../components/ChatBox.jsx";
 import ChessBoard from "../components/ChessBoard.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
-import { DrawClaimPanel, DrawOfferPanel, GameActionPanel, PlayerSummaryPanel } from "../components/GamePanels.jsx";
+import { DrawClaimPanel, DrawOfferPanel, GameActionPanel } from "../components/GamePanels.jsx";
+import ConfirmMoveBar from "../components/ConfirmMoveBar.jsx";
+import GameActionsSheet from "../components/GameActionsSheet.jsx";
 import MoveHistory from "../components/MoveHistory.jsx";
 import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 import CoachMarks from "../components/CoachMarks.jsx";
 import TipsPanel from "../components/TipsPanel.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
-import { COACH_MARKS, markCoachMarksSeen } from "../features/settings/preferences.js";
+import { COACH_MARKS, markCoachMarksSeen, recordTouchGame, shouldConfirmMoves } from "../features/settings/preferences.js";
+import { routeBoardMove } from "../features/game/confirmMove.js";
+import { useTouchDevice } from "../features/game/useTouchDevice.js";
 import { useGamePolling } from "../features/game/useGamePolling.js";
 import { useChatHistory } from "../features/game/useChatHistory.js";
 import { useDrawClaims } from "../features/game/useDrawClaims.js";
@@ -34,7 +38,8 @@ export default function GamePage() {
   const { gameId } = useParams();
   const navigate = useNavigate();
   const { token, user } = useAuth();
-  const { coachTips, coachMarksSeen, updatePreferences } = useSettings();
+  const settings = useSettings();
+  const { coachTips, coachMarksSeen, updatePreferences } = settings;
   const [completedGames, setCompletedGames] = useState(null);
   const [hint, setHint] = useState(null);
   const socketRef = useRef(null);
@@ -65,7 +70,10 @@ export default function GamePage() {
     reconnectSchedulerRef.current = createReconnectScheduler(() => setSocketAttempt((current) => current + 1));
   }
   const [confirmResign, setConfirmResign] = useState(false);
-  const [mobilePanel, setMobilePanel] = useState("players");
+  const [mobilePanel, setMobilePanel] = useState("moves");
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const isTouch = useTouchDevice();
   const [desktopPanel, setDesktopPanel] = useState("moves");
   const { options: claimOptions, selectedMove: claimMove, setSelectedMove: setClaimMove, busy: claimBusy, checkClaim: handleCheckClaim, claimDraw: handleClaimDraw, closeClaim } = useDrawClaims({ gameId, fen, gameStatus: game?.status, revisionRef, setGame, setError, setInfo });
   const isGameOver = game && game.status !== "active" && game.status !== "waiting";
@@ -92,6 +100,21 @@ export default function GamePage() {
   const highlightedMove = latestMove?.fen_after_move === fen ? latestMove.move_uci : null;
   const isPlayerTurn = Boolean(playerColor) && game?.status === "active" && game.turn_color === playerColor && boardIsCurrent;
   const visibleDesktopPanel = desktopPanel === "tips" && !coachTips ? "moves" : desktopPanel;
+  const visibleMobilePanel = mobilePanel === "tips" && !coachTips ? "moves" : mobilePanel;
+  const confirmActive = shouldConfirmMoves(settings, { isTouch, gameId });
+  const boardMarks = {
+    ...(hint && coachTips ? { [hint]: "hint" } : {}),
+    ...(pendingConfirm ? { [pendingConfirm.from]: "from", [pendingConfirm.to]: "target" } : {})
+  };
+  const sheetActions = [
+    ...(canOfferDraw ? [{ id: "offer", label: "Offer draw", description: "Ask your opponent to agree to a tie.", onSelect: handleOfferDraw }] : []),
+    ...(canRespondToDraw ? [
+      { id: "accept", label: "Accept draw", description: "Agree to the tie your opponent offered.", onSelect: handleAcceptDraw },
+      { id: "decline", label: "Decline draw", description: "Keep playing.", onSelect: handleDeclineDraw }
+    ] : []),
+    ...(canResign || canClaimDraw ? [{ id: "claim", label: claimBusy ? "Checking..." : "Check draw claim", description: canClaimDraw ? "See whether the rules let you claim a draw now." : "Draw claims are available on your turn.", disabled: !canClaimDraw || claimBusy, onSelect: handleCheckClaim }] : []),
+    ...(canResign ? [{ id: "resign", label: "Resign", description: "Ends the game. Your opponent wins. You can review it later.", danger: true, onSelect: () => setConfirmResign(true) }] : [])
+  ];
   // Coach marks run once per control during the player's first game only.
   const pendingCoachMarks = coachTips && completedGames === 0 && game?.status === "active" && playerColor
     ? COACH_MARKS.filter((mark) => !coachMarksSeen.includes(mark)) : [];
@@ -164,8 +187,15 @@ export default function GamePage() {
     return () => { active = false; };
   }, []);
 
-  // A hint belongs to one position.
-  useEffect(() => { setHint(null); }, [fen]);
+  // A hint and a pending confirmation belong to one position.
+  useEffect(() => { setHint(null); setPendingConfirm(null); }, [fen]);
+  useEffect(() => { if (!canMove) setPendingConfirm(null); }, [canMove]);
+
+  // Count the first games played on a touch screen for automatic move confirmation.
+  const touchGameReady = isTouch && game?.status === "active" && Boolean(playerColor) && String(game?.id) === String(gameId);
+  useEffect(() => {
+    if (touchGameReady) updatePreferences((current) => recordTouchGame(current, gameId));
+  }, [touchGameReady, gameId, updatePreferences]);
 
   useEffect(() => {
     // A missing live move can leave a newer REST state paired with an older
@@ -289,6 +319,19 @@ export default function GamePage() {
     };
   }, [canOpenSocket, gameId, socketAttempt, socketToken]);
 
+  function handleBoardMove(move) {
+    const routed = routeBoardMove({ confirm: confirmActive, fen, uci: move });
+    if (routed.action === "confirm") setPendingConfirm(routed.pending);
+    else sendMove(routed.uci);
+  }
+
+  function confirmPendingMove() {
+    if (!pendingConfirm || pendingConfirm.fen !== fen) { setPendingConfirm(null); return; }
+    const move = pendingConfirm.uci;
+    setPendingConfirm(null);
+    sendMove(move);
+  }
+
   function sendMove(move) {
     if (movePending || pendingMoveRef.current !== null) return;
     if (isGameOver) {
@@ -398,11 +441,12 @@ export default function GamePage() {
       <div className="game-board-column">
         <div className="game-board-shell" data-coach="board">
           <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={sendMove} playerColor={playerColor} isInteractive={canMove}
-            markedSquares={hint && coachTips ? { [hint]: "hint" } : null} /> :
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={handleBoardMove} playerColor={playerColor} isInteractive={canMove}
+            markedSquares={boardMarks} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
           <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
+        {pendingConfirm && <ConfirmMoveBar pending={pendingConfirm} onConfirm={confirmPendingMove} onCancel={() => setPendingConfirm(null)} />}
         {game && <CapturedPiecesPanel fen={fen} playerColor={playerColor} />}
         <section className={`panel board-feedback-panel mobile-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
           {isGameOver ? (
@@ -416,80 +460,45 @@ export default function GamePage() {
             <button type="button" onClick={() => setLoadAttempt((current) => current + 1)}>Retry loading game</button>
           )}
         </section>
-        <section className="mobile-game-nav" aria-label="Game panels">
-          <button
-            type="button"
-            className={`secondary-button mobile-game-nav-button ${mobilePanel === "players" ? "is-active" : ""}`}
-            aria-pressed={mobilePanel === "players"}
-            onClick={() => setMobilePanel("players")}
-          >
-            Players
-          </button>
-          <button
-            type="button"
-            className={`secondary-button mobile-game-nav-button ${mobilePanel === "moves" ? "is-active" : ""}`}
-            aria-pressed={mobilePanel === "moves"}
-            onClick={() => setMobilePanel("moves")}
-          >
-            Moves
-          </button>
-          <button
-            type="button"
-            className={`secondary-button mobile-game-nav-button ${mobilePanel === "chat" ? "is-active" : ""}`}
-            aria-pressed={mobilePanel === "chat"}
-            onClick={() => setMobilePanel("chat")}
-          >
-            Chat
-          </button>
-        </section>
-        <section className="mobile-game-panel">
-          {mobilePanel === "players" && (
-            <>
-              <PlayerSummaryPanel playerSummary={playerSummary} />
-              <GameActionPanel
-                isGameOver={isGameOver}
-                onBack={() => navigate("/dashboard")}
-                onHistory={() => navigate("/history")}
-                canResign={canResign}
-                canClaimDraw={canClaimDraw}
-                claimBusy={claimBusy}
-                onCheckClaim={handleCheckClaim}
-                canOfferDraw={canOfferDraw}
-                canRespondToDraw={canRespondToDraw}
-                onAcceptDraw={handleAcceptDraw}
-                onDeclineDraw={handleDeclineDraw}
-                onOfferDraw={handleOfferDraw}
-                onResign={() => setConfirmResign(true)}
+        <div className="mobile-game-controls">
+          <nav className="mobile-game-nav" aria-label="Game panels" data-coach="tips">
+            {[["moves", "Moves"], ["chat", "Chat"], ...(coachTips ? [["tips", "Tips"]] : [])].map(([value, label]) => <button key={value} type="button"
+              className={`secondary-button mobile-game-nav-button ${visibleMobilePanel === value ? "is-active" : ""}`}
+              aria-pressed={visibleMobilePanel === value} onClick={() => setMobilePanel(value)}>{label}</button>)}
+          </nav>
+          {isGameOver ? <GameActionPanel isGameOver onBack={() => navigate("/dashboard")} onHistory={() => navigate("/history")} />
+            : (canResign || canOfferDraw || canRespondToDraw || canClaimDraw) && <button type="button" className="mobile-actions-button" data-coach="actions" onClick={() => setActionsOpen(true)}>Game actions</button>}
+          <DrawOfferPanel
+            drawOfferByUserId={drawOfferByUserId}
+            hasPendingDrawOffer={hasPendingDrawOffer}
+            isOwnDrawOffer={isOwnDrawOffer}
+            playerNamesById={playerNamesById}
+          />
+          {claimOptions && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
+          <section className="mobile-game-panel">
+            {visibleMobilePanel === "moves" && <MoveHistory moves={moves} />}
+            {visibleMobilePanel === "tips" && <TipsPanel fen={fen} playerColor={playerColor} isPlayerTurn={isPlayerTurn} isGameOver={isGameOver} hintActive={Boolean(hint)} onHint={setHint} />}
+            {visibleMobilePanel === "chat" && (
+              <ChatBox
+                messages={olderMessages ?? messages}
+                onLoadOlder={loadOlder}
+                onShowLatest={showLatest}
+                isOlderPage={olderMessages !== null}
+                canLoadOlder={olderAvailable && (olderMessages !== null || messages.length === 100)}
+                isLoadingOlder={loadingOlder}
+                historyError={historyError}
+                historyExhausted={!olderAvailable}
+                onSend={sendChat}
+                message={chatDraft}
+                onMessageChange={setChatDraft}
+                isSending={chatSending}
+                error={chatError}
+                getAuthorLabel={(message) => playerNamesById[message.user_id] ?? resolvePlayerChatLabel(game, message.user_id)}
               />
-              {claimOptions && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
-              <DrawOfferPanel
-                drawOfferByUserId={drawOfferByUserId}
-                hasPendingDrawOffer={hasPendingDrawOffer}
-                isOwnDrawOffer={isOwnDrawOffer}
-                playerNamesById={playerNamesById}
-              />
-            </>
-          )}
-          {mobilePanel === "moves" && <MoveHistory moves={moves} />}
-          {mobilePanel === "chat" && (
-            <ChatBox
-              messages={olderMessages ?? messages}
-              onLoadOlder={loadOlder}
-              onShowLatest={showLatest}
-              isOlderPage={olderMessages !== null}
-              canLoadOlder={olderAvailable && (olderMessages !== null || messages.length === 100)}
-              isLoadingOlder={loadingOlder}
-              historyError={historyError}
-              historyExhausted={!olderAvailable}
-              onSend={sendChat}
-              message={chatDraft}
-              onMessageChange={setChatDraft}
-              isSending={chatSending}
-              error={chatError}
-              getAuthorLabel={(message) => playerNamesById[message.user_id] ?? resolvePlayerChatLabel(game, message.user_id)}
-            />
-          )}
-        </section>
+            )}
+          </section>
+          <GameActionsSheet open={actionsOpen} onClose={() => setActionsOpen(false)} actions={sheetActions} />
+        </div>
       </div>
       <aside className="game-side-column desktop-game-sidebar">
         <section className={`panel board-feedback-panel desktop-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>

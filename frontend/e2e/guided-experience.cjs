@@ -157,6 +157,68 @@ function api(state) {
     await page.getByRole('button', { name: 'Moves', exact: true }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Tips', exact: true }).count(), 0, 'Tips tab hidden when coach tips are off');
 
+    // Phone: confirm move on a touch screen (auto-on for the first touch games), bottom sheet, sizes.
+    const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    await phone.addInitScript(() => {
+      localStorage.setItem('access_token', 'test-token');
+      if (!localStorage.getItem('preferences:v1:user:7')) localStorage.setItem('preferences:v1:user:7', JSON.stringify({ coachMarksSeen: ['board', 'actions', 'tips'] }));
+    });
+    const mobile = await phone.newPage();
+    await mobile.route('**/api/v1/**', api(state));
+    const sent = [];
+    await mobile.routeWebSocket(/\/ws\/games\//, (ws) => { ws.onMessage((message) => sent.push(JSON.parse(message))); });
+    await mobile.goto(`${baseURL}/games/5`);
+    await mobile.getByText('Your turn.').waitFor();
+    const sizes = await mobile.evaluate(() => ({
+      square: document.querySelector('[data-square="a8"]').getBoundingClientRect().width,
+      overflow: document.documentElement.scrollWidth - innerWidth
+    }));
+    assert.ok(sizes.square >= 46, `squares are ${sizes.square}px`);
+    assert.equal(sizes.overflow, 0);
+    for (const label of ['Moves', 'Chat', 'Tips', 'Game actions']) {
+      const box = await mobile.getByRole('button', { name: label, exact: true }).boundingBox();
+      assert.ok(box.height >= 48, `${label} is ${box.height}px high`);
+    }
+    await mobile.locator('[data-square="f1"]').tap();
+    await mobile.locator('[data-square="c4"]').tap();
+    const bar = mobile.getByRole('group', { name: 'Move to c4?' });
+    await bar.getByText('bishop selected').waitFor();
+    assert.equal(sent.filter((message) => message.type === 'move').length, 0, 'nothing is sent before confirming');
+    await bar.getByRole('button', { name: 'Cancel' }).tap();
+    assert.equal(await bar.count(), 0);
+    await mobile.locator('[data-square="f1"]').tap();
+    await mobile.locator('[data-square="c4"]').tap();
+    await bar.getByRole('button', { name: 'Confirm Bc4' }).tap();
+    await mobile.waitForTimeout(200);
+    assert.deepEqual(sent.filter((message) => message.type === 'move').map((message) => message.payload.move_uci), ['f1c4']);
+    assert.deepEqual(JSON.parse(await mobile.evaluate(() => localStorage.getItem('preferences:v1:user:7'))).touchGames, ['5']);
+
+    await mobile.reload();
+    await mobile.getByText('Your turn.').waitFor();
+    await mobile.getByRole('button', { name: 'Game actions' }).tap();
+    const sheet = mobile.getByRole('dialog', { name: 'Game actions' });
+    await sheet.getByText('Ask your opponent to agree to a tie.').waitFor();
+    await sheet.getByText('See whether the rules let you claim a draw now.').waitFor();
+    await sheet.getByText('Ends the game. Your opponent wins. You can review it later.').waitFor();
+    assert.notEqual(await mobile.evaluate(() => document.activeElement?.textContent ?? ''), 'Resign');
+    assert.equal(await mobile.evaluate(() => document.activeElement?.id), 'game-actions-sheet-title');
+    await sheet.getByRole('button', { name: 'Close' }).tap();
+    await sheet.waitFor({ state: 'hidden' });
+
+    // Choosing "off" in Settings sends touch moves at once.
+    await mobile.goto(`${baseURL}/settings`);
+    await mobile.getByLabel('Confirm moves on touch').check();
+    await mobile.getByLabel('Confirm moves on touch').uncheck();
+    await mobile.goto(`${baseURL}/games/5`);
+    await mobile.getByText('Your turn.').waitFor();
+    sent.length = 0;
+    await mobile.locator('[data-square="f1"]').tap();
+    await mobile.locator('[data-square="c4"]').tap();
+    await mobile.waitForTimeout(200);
+    assert.equal(await mobile.getByRole('group', { name: 'Move to c4?' }).count(), 0);
+    assert.deepEqual(sent.filter((message) => message.type === 'move').map((message) => message.payload.move_uci), ['f1c4']);
+    await phone.close();
+
     // Returning players with completed games never see the guide.
     await page.evaluate(() => localStorage.clear());
     await page.evaluate(() => localStorage.setItem('access_token', 'test-token'));
