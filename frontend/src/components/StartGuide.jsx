@@ -1,5 +1,5 @@
 // First-run card for the Play overview. Steps are links, never locks.
-export default function StartGuide({ guide, onStep, onHide, busyStep, error }) {
+export default function StartGuide({ guide, onStep, onHide, busyStep, error, status }) {
   return <section className="panel dashboard-card start-guide guide-surface" aria-labelledby="start-guide-title">
     <div className="start-guide-top">
       <h2 id="start-guide-title" className="mono-label">Start here</h2>
@@ -20,6 +20,7 @@ export default function StartGuide({ guide, onStep, onHide, busyStep, error }) {
         </button>
       </li>)}
     </ol>
+    <div className="start-guide-feedback" role="status">{status && <p>{status}</p>}</div>
     {error && <p className="start-guide-error" role="alert">{error}</p>}
     <p className="start-guide-hide">Already play chess? <button type="button" className="link-button" onClick={onHide}>Hide this guide</button> and see the standard overview.</p>
   </section>;

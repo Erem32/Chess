@@ -77,7 +77,7 @@ To test two players, use separate browser profiles or a normal window and a priv
 
 ### Configuration
 
-The available development variables are listed in [.env.example](.env.example). They include `APP_ENV`, PostgreSQL credentials and `DATABASE_URL`, the JWT `SECRET_KEY` and token lifetime, CORS origins, the seed flag, and the frontend API/WebSocket URLs. Development Compose enables development seeding by default; the preview disables it, and outside Compose it is disabled by default.
+The available development variables are listed in [.env.example](.env.example). They include `APP_ENV`, PostgreSQL credentials and `DATABASE_URL`, the JWT `SECRET_KEY` and token lifetime, CORS origins, the seed flag, `ANALYSIS_MODE` (only the stub `mock` provider exists), and the frontend API/WebSocket URLs. Development Compose enables development seeding by default; the preview disables it, and outside Compose it is disabled by default.
 
 Registration accepts a nonblank username of up to 50 characters and a nonempty password of at most 72 UTF-8 bytes; neither may contain null bytes. This password limit prevents bcrypt from silently ignoring trailing bytes. The current MVP does not enforce a minimum password strength.
 
@@ -168,11 +168,14 @@ The interactive API documentation at `/docs` is the most detailed reference for 
 | Matchmaking | `POST /api/v1/matchmaking/join`, `GET /api/v1/matchmaking/status`, `POST /api/v1/matchmaking/leave` |
 | Opening guides | `GET /api/v1/opening/catalog`, `GET /api/v1/opening` (existing single guide) |
 | Teaching examples | `GET /api/v1/teaching-examples` |
-| Practice | `GET /api/v1/practice/exercises`, `POST /api/v1/practice/exercises/{exercise_id}/attempt`, `GET /api/v1/practice/exercises/{exercise_id}/solution`, `POST /api/v1/practice/puzzles/{exercise_id}/attempt`, `POST /api/v1/practice/puzzles/{exercise_id}/hint`, `POST /api/v1/practice/puzzles/{exercise_id}/solution` |
+| Practice | `GET /api/v1/practice/exercises`, `POST /api/v1/practice/exercises/{exercise_id}/attempt`, `GET /api/v1/practice/exercises/{exercise_id}/solution`, `POST /api/v1/practice/puzzles/{exercise_id}/attempt`, `POST /api/v1/practice/puzzles/{exercise_id}/hint`, `POST /api/v1/practice/puzzles/{exercise_id}/solution`, `GET /api/v1/practice/lessons/{exercise_id}/hint`, `GET /api/v1/practice/lessons/{exercise_id}/solution` |
+| Game review (stub analysis) | `GET /api/v1/games/{game_id}/analysis`, `POST /api/v1/games/{game_id}/analysis/practice/{ply}/attempt`, `GET /api/v1/games/{game_id}/analysis/practice/{ply}/hint`, `GET /api/v1/games/{game_id}/analysis/practice/{ply}/solution` |
 | Games | `GET /api/v1/games/my-history`, `GET /api/v1/games/my-active`, `POST /api/v1/games/my-active/abort`, `GET /api/v1/games/{game_id}`, `GET /api/v1/games/{game_id}/moves`, `GET /api/v1/games/{game_id}/chat` |
 | Game actions | `POST /api/v1/games/{game_id}/resign`, `POST /api/v1/games/{game_id}/draw-offer`, `POST /api/v1/games/{game_id}/draw-offer/accept`, `POST /api/v1/games/{game_id}/draw-offer/decline`, `GET` and `POST /api/v1/games/{game_id}/draw-claims` |
 
 The game history page shows opponents, results and game details, with links to open or resume a game. The list scrolls within the page while the header and pagination control remain in place. Game history returns the current player's games in descending ID order. `GET /api/v1/games/my-history` returns `{ "games": [...], "next_before_id": ... }`; `limit` defaults to 20 and accepts 1–100. Pass a non-null `next_before_id` as `before_id` to retrieve the next older page. Existing API clients that need the full history must follow the cursor.
+
+Finished games with moves also carry an `analysis_summary` (accuracy, mistake and slip counts, best moves, key moment and themes) for the current player; active, waiting and aborted games return `null`. Review analysis comes from the provider selected by `ANALYSIS_MODE`. The only provider is the stub `mock`: one authored sample game (1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5 6.Nxf7 Kxf7 7.Qf3+ Ke6) has a fixed explanation, and every other game gets a deterministic generic result with no flagged moves. These are sample values, not engine output; the interface screens label them "Sample analysis · engine not connected". Analysis never changes games or results.
 
 The Examples page groups 25 illustrated positions by topic, from piece movement and special rules to tactics and endgames. Each example is a read-only line with an explanation for every move. See the [teaching content format](backend/app/data/TEACHING.md) to add examples.
 

@@ -5,6 +5,7 @@ const baseURL = process.env.CHESS_E2E_FRONTEND_URL;
 const chromePath = process.env.CHROME_PATH;
 if (!baseURL || !chromePath) throw new Error('Set CHESS_E2E_FRONTEND_URL and CHROME_PATH.');
 
+const SAMPLE = require('./fixtures/sample-review.json');
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const lessons = [
@@ -28,6 +29,13 @@ const activeGame = {
   players: [{ user_id: 7, username: 'newcomer', color: 'white', result: null }, { user_id: 8, username: 'Rival', color: 'black', result: null }]
 };
 
+const finishedGame = {
+  id: 3, status: 'resigned', result: 'white_wins_by_resignation', current_fen: SAMPLE.moves.at(-1).fen_after_move, turn_color: 'white',
+  started_at: '2026-12-07T18:20:00', finished_at: '2026-12-07T18:31:00',
+  players: [{ user_id: 8, username: 'Rival', color: 'white', result: 'win' }, { user_id: 7, username: 'newcomer', color: 'black', result: 'loss' }]
+};
+const abortedGame = { id: 2, status: 'aborted', result: 'aborted', current_fen: START, turn_color: 'white', started_at: '2026-12-06T21:45:00', finished_at: '2026-12-06T21:46:00', players: finishedGame.players, analysis_summary: null };
+
 function api(state) {
   return (route) => {
     const url = new URL(route.request().url());
@@ -38,6 +46,18 @@ function api(state) {
     if (path === '/api/v1/games/my-active') return route.fulfill({ status: 204 });
     if (path === '/api/v1/games/my-history') return json({ games: state.history, next_before_id: null });
     if (path === '/api/v1/matchmaking/status') return json({ status: 'idle' });
+    if (path === '/api/v1/games/3') return json(finishedGame);
+    if (path === '/api/v1/games/3/moves') return json({ moves: SAMPLE.moves });
+    if (path === '/api/v1/games/3/chat') return json({ messages: [] });
+    if (path === '/api/v1/games/3/analysis') return json(SAMPLE.analysis);
+    if (path === '/api/v1/games/3/analysis/practice/10/attempt') {
+      const move = route.request().postDataJSON().move_uci;
+      state.practice.push(move);
+      return json(move === 'c6a5'
+        ? { result: 'correct', fen: 'r1bqkb1r/ppp2ppp/8/n2Pp1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 1 6', feedback: 'Correct! Na5 is the better move. It attacks the bishop and keeps f7 safe.' }
+        : { result: 'incorrect', fen: SAMPLE.moves[8].fen_after_move, feedback: 'That move does not solve the problem.' });
+    }
+    if (path === '/api/v1/games/3/analysis/practice/10/hint') return json({ square: 'c6', piece: 'knight' });
     if (path === '/api/v1/games/5') return json(activeGame);
     if (path === '/api/v1/games/5/moves') return json({ moves: OPENING_MOVES });
     if (path === '/api/v1/games/5/chat') return json({ messages: [] });
@@ -55,7 +75,7 @@ function api(state) {
 (async () => {
   const browser = await chromium.launch({ executablePath: chromePath, headless: true, args: ['--no-sandbox'] });
   try {
-    const state = { completedGames: 0, history: [], hints: 0 };
+    const state = { completedGames: 0, history: [], hints: 0, practice: [] };
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
     await page.addInitScript(() => localStorage.setItem('access_token', 'test-token'));
     await page.route('**/api/v1/**', api(state));
@@ -218,6 +238,72 @@ function api(state) {
     assert.equal(await mobile.getByRole('group', { name: 'Move to c4?' }).count(), 0);
     assert.deepEqual(sent.filter((message) => message.type === 'move').map((message) => message.payload.move_uci), ['f1c4']);
     await phone.close();
+
+    // Game over: summary, key moment and result actions; aborted games have none.
+    await page.goto(`${baseURL}/games/3`);
+    await page.getByRole('region', { name: 'Game summary' }).getByText('71%').waitFor();
+    const keyMoment = page.getByRole('region', { name: '5… Nxd5 left f7 undefended' });
+    await keyMoment.getByText("White's knight can jump to f7 and attack your queen and rook together.").waitFor();
+    for (const label of ['Review game', 'Find new game', 'Back to dashboard', 'Game history']) await page.locator('.desktop-game-sidebar').getByRole('button', { name: label }).waitFor();
+    await keyMoment.getByRole('button', { name: 'See what happened' }).click();
+    await page.waitForURL('**/history/3/review?ply=10');
+
+    // Review: classification marks, explanation, better move, keyboard navigation and Try it yourself.
+    const explanation = page.getByRole('region', { name: '5… Nxd5 allows a fork' });
+    await explanation.getByText('Mistake', { exact: true }).waitFor();
+    await explanation.getByText('What happened.').waitFor();
+    await explanation.getByText('5… Na5').waitFor();
+    await page.getByText('Before move 5…').waitFor();
+    assert.equal(await page.getByRole('button', { name: '5… Nxd5, mistake' }).getAttribute('aria-current'), 'step');
+    assert.equal((await page.getByRole('button', { name: '1. e4, best' }).locator('.review-mark').innerText()).trim(), '!');
+    assert.equal(await explanation.getByText('Engine line (Detailed)', { exact: false }).count(), 0);
+    await explanation.getByRole('radio', { name: 'Detailed' }).click();
+    await explanation.getByText('Engine line (Detailed): 5… Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6').waitFor();
+    await explanation.getByRole('button', { name: 'Show better move' }).click();
+    await page.getByText('After 5… Na5').waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL('**/review?ply=11');
+    await page.getByText('6. Nxf7: the best move in this position.').waitFor();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForURL('**/review?ply=10');
+    await explanation.getByRole('button', { name: 'Try it yourself' }).click();
+    await page.waitForURL('**/history/3/review/try?ply=10');
+    await page.getByRole('heading', { name: 'Find a better move than 5… Nxd5' }).waitFor();
+    await page.getByRole('button', { name: 'Hint' }).click();
+    await page.getByText('Hint: consider the knight on c6.').waitFor();
+    await move('f6', 'd5');
+    await page.getByText('That move does not solve the problem.').waitFor();
+    await page.waitForTimeout(400);
+    await move('c6', 'a5');
+    await page.getByText('Correct! Na5 is the better move.', { exact: false }).waitFor();
+    assert.deepEqual(state.practice, ['f6d5', 'c6a5']);
+    await page.getByRole('link', { name: 'Back to review' }).first().click();
+    await page.waitForURL('**/history/3/review?ply=10');
+    await explanation.waitFor();
+
+    // History: accuracy, findings chips, review buttons, latest-game sentence and insights.
+    state.history = [{ ...finishedGame, analysis_summary: SAMPLE.analysis.summary }, abortedGame];
+    await page.goto(`${baseURL}/history`);
+    await page.getByText('One key moment found: your knight left f7 unprotected on move 5.').filter({ visible: true }).waitFor();
+    const row3 = page.locator('.history-row').filter({ has: page.getByRole('link', { name: 'Open game 3' }) });
+    await row3.getByText('71%').waitFor();
+    await row3.getByText('1 mistake').waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Review game 3' }).getAttribute('href'), '/history/3/review');
+    const row2 = page.locator('.history-row').filter({ has: page.getByRole('link', { name: 'Open game 2' }) });
+    assert.equal(await row2.getByRole('link', { name: /Review/ }).count(), 0, 'aborted games have no Review button');
+    await page.getByRole('region', { name: 'Your progress' }).waitFor();
+    const focus = page.getByRole('region', { name: 'Focus next' });
+    assert.equal(await focus.getByRole('link', { name: /Puzzle: Knight fork/ }).getAttribute('href'), '/puzzles?puzzle=puzzle-knight-fork');
+    assert.equal(await focus.getByRole('link').count(), 2);
+
+    // Aborted games show no summary cards after the game.
+    await page.route('**/api/v1/games/2', (route) => route.fulfill({ json: abortedGame }));
+    await page.route('**/api/v1/games/2/moves', (route) => route.fulfill({ json: { moves: [] } }));
+    await page.route('**/api/v1/games/2/chat', (route) => route.fulfill({ json: { messages: [] } }));
+    await page.goto(`${baseURL}/games/2`);
+    await page.getByText('Game aborted.').filter({ visible: true }).waitFor();
+    assert.equal(await page.getByRole('region', { name: 'Game summary' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Review game' }).count(), 0);
 
     // Returning players with completed games never see the guide.
     await page.evaluate(() => localStorage.clear());

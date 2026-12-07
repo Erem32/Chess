@@ -21,6 +21,8 @@ export function GameActionPanel({
   isGameOver,
   onBack,
   onHistory,
+  onReview,
+  onFindGame,
   canResign,
   canClaimDraw,
   claimBusy,
@@ -37,8 +39,10 @@ export function GameActionPanel({
   return (
     <section className={`panel button-panel${isGameOver ? " is-complete" : ""}`} aria-label="Game actions" data-coach="actions" style={{ visibility: visible ? "visible" : "hidden" }}>
       <h2>{isGameOver ? "Game complete" : "Game actions"}</h2>
-      {isGameOver ? <div className="game-action-grid game-result-actions">
-        <button type="button" onClick={onBack}>Back to dashboard</button>
+      {isGameOver ? <div className={`game-action-grid game-result-actions${onReview || onFindGame ? " has-review" : ""}`}>
+        {onReview && <button type="button" className="review-game-button" onClick={onReview}>Review game</button>}
+        {onFindGame && <button type="button" className="secondary-button" onClick={onFindGame}>Find new game</button>}
+        <button type="button" className={onReview || onFindGame ? "secondary-button" : undefined} onClick={onBack}>Back to dashboard</button>
         <button type="button" className="secondary-button" onClick={onHistory}>Game history</button>
       </div> : <div className="game-action-grid">
         <div className="game-action-slot">

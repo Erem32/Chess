@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { acceptDraw, declineDraw, getGame, getGameChat, getGameMoves, offerDraw, resignGame } from "../api/games.js";
+import { getGameAnalysis } from "../api/analysis.js";
 import { getMyStats } from "../api/auth.js";
 import { getAuthToken } from "../api/session.js";
 import { mergeChatMessages } from "../api/chatMessages.js";
@@ -17,12 +18,14 @@ import GameActionsSheet from "../components/GameActionsSheet.jsx";
 import MoveHistory from "../components/MoveHistory.jsx";
 import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 import CoachMarks from "../components/CoachMarks.jsx";
+import GameSummary from "../components/GameSummary.jsx";
 import TipsPanel from "../components/TipsPanel.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
 import { COACH_MARKS, markCoachMarksSeen, recordTouchGame, shouldConfirmMoves } from "../features/settings/preferences.js";
 import { routeBoardMove } from "../features/game/confirmMove.js";
 import { useTouchDevice } from "../features/game/useTouchDevice.js";
+import { moveLabel, uciArrow } from "../features/review/review.js";
 import { useGamePolling } from "../features/game/useGamePolling.js";
 import { useChatHistory } from "../features/game/useChatHistory.js";
 import { useDrawClaims } from "../features/game/useDrawClaims.js";
@@ -73,6 +76,8 @@ export default function GamePage() {
   const [mobilePanel, setMobilePanel] = useState("moves");
   const [actionsOpen, setActionsOpen] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState(null);
+  const [analysis, setAnalysis] = useState(null);
+  const [showFinalPosition, setShowFinalPosition] = useState(false);
   const isTouch = useTouchDevice();
   const [desktopPanel, setDesktopPanel] = useState("moves");
   const { options: claimOptions, selectedMove: claimMove, setSelectedMove: setClaimMove, busy: claimBusy, checkClaim: handleCheckClaim, claimDraw: handleClaimDraw, closeClaim } = useDrawClaims({ gameId, fen, gameStatus: game?.status, revisionRef, setGame, setError, setInfo });
@@ -98,6 +103,22 @@ export default function GamePage() {
   const canResign = Boolean(playerColor) && game?.status === "active";
   const latestMove = moves.at(-1);
   const highlightedMove = latestMove?.fen_after_move === fen ? latestMove.move_uci : null;
+  const reviewable = Boolean(isGameOver && game?.status !== "aborted" && moves.length > 0);
+  const summary = reviewable && String(analysis?.game_id) === String(gameId) ? analysis.summary : null;
+  const keyMoment = summary?.key_moment ?? null;
+  const keyMomentFen = keyMoment ? moves[keyMoment.ply - 1]?.fen_after_move ?? null : null;
+  const showKeyMoment = Boolean(keyMomentFen) && !showFinalPosition;
+  const boardFen = showKeyMoment ? keyMomentFen : fen;
+  const keyArrow = showKeyMoment ? uciArrow(keyMoment.threat_uci, "#c8553d") : null;
+  const resultActions = {
+    onBack: () => navigate("/dashboard"),
+    onHistory: () => navigate("/history"),
+    onReview: reviewable ? () => navigate(`/history/${gameId}/review`) : undefined,
+    onFindGame: () => navigate("/dashboard", { state: { findGame: true } })
+  };
+  const summaryCards = summary && <GameSummary summary={summary}
+    onSeeWhatHappened={() => navigate(`/history/${gameId}/review?ply=${keyMoment.ply}`)}
+    onTryBetterMove={() => navigate(`/history/${gameId}/review/try?ply=${keyMoment.ply}`)} />;
   const isPlayerTurn = Boolean(playerColor) && game?.status === "active" && game.turn_color === playerColor && boardIsCurrent;
   const visibleDesktopPanel = desktopPanel === "tips" && !coachTips ? "moves" : desktopPanel;
   const visibleMobilePanel = mobilePanel === "tips" && !coachTips ? "moves" : mobilePanel;
@@ -186,6 +207,14 @@ export default function GamePage() {
     getMyStats().then((data) => { if (active) setCompletedGames(Number(data?.games_played ?? 0)); }).catch(() => {});
     return () => { active = false; };
   }, []);
+
+  // Review data appears once a finished game with moves is loaded.
+  useEffect(() => {
+    if (!reviewable) return undefined;
+    let active = true;
+    getGameAnalysis(gameId).then((data) => { if (active) setAnalysis(data); }).catch(() => { if (active) setAnalysis(null); });
+    return () => { active = false; };
+  }, [reviewable, gameId]);
 
   // A hint and a pending confirmation belong to one position.
   useEffect(() => { setHint(null); setPendingConfirm(null); }, [fen]);
@@ -441,11 +470,15 @@ export default function GamePage() {
       <div className="game-board-column">
         <div className="game-board-shell" data-coach="board">
           <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
-          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={fen} lastMove={highlightedMove} onMove={handleBoardMove} playerColor={playerColor} isInteractive={canMove}
-            markedSquares={boardMarks} /> :
+          {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={boardFen} lastMove={showKeyMoment ? moves[keyMoment.ply - 1]?.move_uci : highlightedMove} onMove={handleBoardMove} playerColor={playerColor} isInteractive={canMove && !showKeyMoment}
+            markedSquares={boardMarks} arrows={keyArrow ? [keyArrow] : null} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
           <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
         </div>
+        {keyMomentFen && <p className="key-moment-board-note">
+          {showKeyMoment ? `Key moment: after ${keyMoment.label}` : "Final position"}
+          <button type="button" className="link-button" onClick={() => setShowFinalPosition((value) => !value)}>{showKeyMoment ? "Show final position" : "Show key moment"}</button>
+        </p>}
         {pendingConfirm && <ConfirmMoveBar pending={pendingConfirm} onConfirm={confirmPendingMove} onCancel={() => setPendingConfirm(null)} />}
         {game && <CapturedPiecesPanel fen={fen} playerColor={playerColor} />}
         <section className={`panel board-feedback-panel mobile-board-feedback ${isGameOver ? "is-result" : feedback ? `is-${feedback.tone}` : "is-empty"}`}>
@@ -461,12 +494,13 @@ export default function GamePage() {
           )}
         </section>
         <div className="mobile-game-controls">
+          {isGameOver && summaryCards}
           <nav className="mobile-game-nav" aria-label="Game panels" data-coach="tips">
             {[["moves", "Moves"], ["chat", "Chat"], ...(coachTips ? [["tips", "Tips"]] : [])].map(([value, label]) => <button key={value} type="button"
               className={`secondary-button mobile-game-nav-button ${visibleMobilePanel === value ? "is-active" : ""}`}
               aria-pressed={visibleMobilePanel === value} onClick={() => setMobilePanel(value)}>{label}</button>)}
           </nav>
-          {isGameOver ? <GameActionPanel isGameOver onBack={() => navigate("/dashboard")} onHistory={() => navigate("/history")} />
+          {isGameOver ? <GameActionPanel isGameOver {...resultActions} />
             : (canResign || canOfferDraw || canRespondToDraw || canClaimDraw) && <button type="button" className="mobile-actions-button" data-coach="actions" onClick={() => setActionsOpen(true)}>Game actions</button>}
           <DrawOfferPanel
             drawOfferByUserId={drawOfferByUserId}
@@ -514,6 +548,8 @@ export default function GamePage() {
             <button type="button" onClick={() => setLoadAttempt((current) => current + 1)}>Retry loading game</button>
           )}
         </section>
+        {isGameOver && summaryCards}
+        {isGameOver && summary && <GameActionPanel isGameOver {...resultActions} />}
         <div className="game-information-panel">
         <nav className="game-desktop-tabs" aria-label="Game information" data-coach="tips">
           <button type="button" className="secondary-button" aria-pressed={visibleDesktopPanel === "moves"} onClick={() => setDesktopPanel("moves")}>Moves</button>
@@ -543,8 +579,9 @@ export default function GamePage() {
         />
         </div>
         </div>
-        <GameActionPanel
+        {!(isGameOver && summary) && <GameActionPanel
           isGameOver={isGameOver}
+          {...(isGameOver ? resultActions : {})}
           onBack={() => navigate("/dashboard")}
           onHistory={() => navigate("/history")}
           canResign={canResign}
@@ -558,7 +595,7 @@ export default function GamePage() {
           onDeclineDraw={handleDeclineDraw}
           onOfferDraw={handleOfferDraw}
           onResign={() => setConfirmResign(true)}
-        />
+        />}
         {claimOptions && !noDrawClaim && <DrawClaimPanel options={claimOptions} selectedMove={claimMove} onSelect={setClaimMove} onClaim={handleClaimDraw} onCancel={closeClaim} busy={claimBusy} />}
 
       </aside>

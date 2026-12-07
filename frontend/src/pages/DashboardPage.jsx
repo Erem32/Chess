@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import ChessBoard from "../components/ChessBoard.jsx";
 import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
@@ -64,6 +64,7 @@ function setMatchmakingPending(value) {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { startGuideHidden, setPreference } = useSettings();
   const [stats, setStats] = useState(null);
@@ -206,6 +207,14 @@ export default function DashboardPage() {
       window.clearInterval(intervalId);
     };
   }, [isWaiting, navigate]);
+
+  // "Find new game" after a game opens the overview and joins matchmaking once.
+  const findGameRequested = Boolean(location.state?.findGame);
+  useEffect(() => {
+    if (!findGameRequested || checkingActiveGame) return;
+    navigate(location.pathname, { replace: true, state: null });
+    if (!activeGame?.id && !isWaiting) handleJoinQueue();
+  }, [findGameRequested, checkingActiveGame]);
 
   async function handleJoinQueue() {
     matchmakingRevision.current += 1;
@@ -359,7 +368,7 @@ export default function DashboardPage() {
       </section>}
       <div className="dashboard-grid" inert={showDesktopQueue || undefined} aria-hidden={showDesktopQueue || undefined}>
         <div className="dashboard-main">
-          {showGuide ? <StartGuide guide={guide} onStep={handleGuideStep} onHide={() => setPreference("startGuideHidden", true)} busyStep={isJoining ? "game" : null} error={error} /> :
+          {showGuide ? <StartGuide guide={guide} onStep={handleGuideStep} onHide={() => setPreference("startGuideHidden", true)} busyStep={isJoining ? "game" : null} error={error} status={status} /> :
           <section className="panel dashboard-card dashboard-play-card">
             <div className="dashboard-position-preview">
               {checkingActiveGame ? <LoadingPlaceholder variant="board" label="Loading active game" /> : activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}

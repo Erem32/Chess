@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=60, gt=0)
     backend_cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     enable_dev_seed_users: bool = False
+    # Game analysis provider. Only the stub provider ("mock") exists; its
+    # results are sample values, not engine output.
+    analysis_mode: Literal["mock"] = "mock"
 
     # Validation failures can otherwise print supplied secrets in startup logs.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)

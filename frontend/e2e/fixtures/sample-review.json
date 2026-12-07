@@ -1,0 +1,352 @@
+{
+ "_note": "Sample game and stub (mock) analysis used by guided-experience browser checks; not engine output.",
+ "moves": [
+  {
+   "id": 1,
+   "move_number": 1,
+   "move_uci": "e2e4",
+   "move_san": "e4",
+   "fen_after_move": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "created_at": "2026-12-07T18:21:00"
+  },
+  {
+   "id": 2,
+   "move_number": 2,
+   "move_uci": "e7e5",
+   "move_san": "e5",
+   "fen_after_move": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+   "created_at": "2026-12-07T18:22:00"
+  },
+  {
+   "id": 3,
+   "move_number": 3,
+   "move_uci": "g1f3",
+   "move_san": "Nf3",
+   "fen_after_move": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+   "created_at": "2026-12-07T18:23:00"
+  },
+  {
+   "id": 4,
+   "move_number": 4,
+   "move_uci": "b8c6",
+   "move_san": "Nc6",
+   "fen_after_move": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+   "created_at": "2026-12-07T18:24:00"
+  },
+  {
+   "id": 5,
+   "move_number": 5,
+   "move_uci": "f1c4",
+   "move_san": "Bc4",
+   "fen_after_move": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+   "created_at": "2026-12-07T18:25:00"
+  },
+  {
+   "id": 6,
+   "move_number": 6,
+   "move_uci": "g8f6",
+   "move_san": "Nf6",
+   "fen_after_move": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "created_at": "2026-12-07T18:26:00"
+  },
+  {
+   "id": 7,
+   "move_number": 7,
+   "move_uci": "f3g5",
+   "move_san": "Ng5",
+   "fen_after_move": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+   "created_at": "2026-12-07T18:27:00"
+  },
+  {
+   "id": 8,
+   "move_number": 8,
+   "move_uci": "d7d5",
+   "move_san": "d5",
+   "fen_after_move": "r1bqkb1r/ppp2ppp/2n2n2/3pp1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "created_at": "2026-12-07T18:28:00"
+  },
+  {
+   "id": 9,
+   "move_number": 9,
+   "move_uci": "e4d5",
+   "move_san": "exd5",
+   "fen_after_move": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+   "created_at": "2026-12-07T18:29:00"
+  },
+  {
+   "id": 10,
+   "move_number": 10,
+   "move_uci": "f6d5",
+   "move_san": "Nxd5",
+   "fen_after_move": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+   "created_at": "2026-12-07T18:20:00"
+  },
+  {
+   "id": 11,
+   "move_number": 11,
+   "move_uci": "g5f7",
+   "move_san": "Nxf7",
+   "fen_after_move": "r1bqkb1r/ppp2Npp/2n5/3np3/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 6",
+   "created_at": "2026-12-07T18:21:00"
+  },
+  {
+   "id": 12,
+   "move_number": 12,
+   "move_uci": "e8f7",
+   "move_san": "Kxf7",
+   "fen_after_move": "r1bq1b1r/ppp2kpp/2n5/3np3/2B5/8/PPPP1PPP/RNBQK2R w KQ - 0 7",
+   "created_at": "2026-12-07T18:22:00"
+  },
+  {
+   "id": 13,
+   "move_number": 13,
+   "move_uci": "d1f3",
+   "move_san": "Qf3+",
+   "fen_after_move": "r1bq1b1r/ppp2kpp/2n5/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R b KQ - 1 7",
+   "created_at": "2026-12-07T18:23:00"
+  },
+  {
+   "id": 14,
+   "move_number": 14,
+   "move_uci": "f7e6",
+   "move_san": "Ke6",
+   "fen_after_move": "r1bq1b1r/ppp3pp/2n1k3/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R w KQ - 2 8",
+   "created_at": "2026-12-07T18:24:00"
+  }
+ ],
+ "analysis": {
+  "game_id": 3,
+  "mode": "mock",
+  "accuracy": {
+   "white": 88,
+   "black": 71
+  },
+  "moves": [
+   {
+    "ply": 1,
+    "san": "e4",
+    "uci": "e2e4",
+    "cls": "best",
+    "eval_before": 0.2,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 2,
+    "san": "e5",
+    "uci": "e7e5",
+    "cls": "best",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 3,
+    "san": "Nf3",
+    "uci": "g1f3",
+    "cls": "best",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 4,
+    "san": "Nc6",
+    "uci": "b8c6",
+    "cls": "best",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 5,
+    "san": "Bc4",
+    "uci": "f1c4",
+    "cls": "good",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 6,
+    "san": "Nf6",
+    "uci": "g8f6",
+    "cls": "good",
+    "eval_before": 0.3,
+    "eval_after": 0.4,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 7,
+    "san": "Ng5",
+    "uci": "f3g5",
+    "cls": "good",
+    "eval_before": 0.4,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 8,
+    "san": "d5",
+    "uci": "d7d5",
+    "cls": "best",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 9,
+    "san": "exd5",
+    "uci": "e4d5",
+    "cls": "best",
+    "eval_before": 0.3,
+    "eval_after": 0.3,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 10,
+    "san": "Nxd5",
+    "uci": "f6d5",
+    "cls": "mistake",
+    "eval_before": 0.3,
+    "eval_after": 1.9,
+    "best_move": "Na5",
+    "best_move_uci": "c6a5",
+    "best_line": "5… Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6",
+    "theme": "fork",
+    "threat_uci": "g5f7",
+    "explanation": {
+     "title": "5… Nxd5 allows a fork",
+     "what": "You took the pawn with your knight, so White can play Nxf7, attacking your queen and rook at once.",
+     "why": "White gives up a knight, drags your king into the open and then attacks the knight on d5.",
+     "better": "It attacks the bishop and keeps f7 safe.",
+     "key_title": "5… Nxd5 left f7 undefended",
+     "key_text": "White's knight can jump to f7 and attack your queen and rook together.",
+     "history_text": "your knight left f7 unprotected on move 5"
+    }
+   },
+   {
+    "ply": 11,
+    "san": "Nxf7",
+    "uci": "g5f7",
+    "cls": "best",
+    "eval_before": 1.9,
+    "eval_after": 1.9,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 12,
+    "san": "Kxf7",
+    "uci": "e8f7",
+    "cls": "good",
+    "eval_before": 1.9,
+    "eval_after": 2.0,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 13,
+    "san": "Qf3+",
+    "uci": "d1f3",
+    "cls": "best",
+    "eval_before": 2.0,
+    "eval_after": 2.0,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   },
+   {
+    "ply": 14,
+    "san": "Ke6",
+    "uci": "f7e6",
+    "cls": "good",
+    "eval_before": 2.0,
+    "eval_after": 2.1,
+    "best_move": null,
+    "best_move_uci": null,
+    "best_line": null,
+    "theme": null,
+    "threat_uci": null,
+    "explanation": null
+   }
+  ],
+  "summary": {
+   "mode": "mock",
+   "player_color": "black",
+   "accuracy": 71,
+   "mistakes": 1,
+   "slips": 0,
+   "best_moves": 3,
+   "move_count": 7,
+   "themes": [
+    "fork"
+   ],
+   "key_moment": {
+    "ply": 10,
+    "label": "5… Nxd5",
+    "title": "5… Nxd5 left f7 undefended",
+    "text": "White's knight can jump to f7 and attack your queen and rook together.",
+    "history_text": "your knight left f7 unprotected on move 5",
+    "theme": "fork",
+    "threat_uci": "g5f7"
+   }
+  }
+ }
+}

@@ -10,6 +10,8 @@ import LessonsPage from "./pages/LessonsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import OpeningPage from "./pages/OpeningPage.jsx";
 import PuzzlesPage from "./pages/PuzzlesPage.jsx";
+import ReviewPage from "./pages/ReviewPage.jsx";
+import ReviewPracticePage from "./pages/ReviewPracticePage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import TeachingPage from "./pages/TeachingPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -68,6 +70,8 @@ export default function App() {
           <Route path="/opening-guide" element={<Navigate to="/opening" replace />} />
           <Route path="/puzzles" element={<ProtectedRoute><PuzzlesPage /></ProtectedRoute>} />
           <Route path="/lessons" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
+          <Route path="/history/:gameId/review" element={<ProtectedRoute><ReviewPage /></ProtectedRoute>} />
+          <Route path="/history/:gameId/review/try" element={<ProtectedRoute><ReviewPracticePage /></ProtectedRoute>} />
           <Route
             path="/history"
             element={

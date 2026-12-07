@@ -238,3 +238,89 @@
   .mobile-board-feedback { height: auto !important; min-height: 3rem; }
   .game-action-slot button { min-height: 48px; }
 }
+
+/* Shared buttons */
+.lime-button { background: var(--guide-lime); color: var(--guide-deep); font-weight: 700; min-height: 2.75rem; padding: 0.65rem 1.3rem; }
+.lime-button:hover { background: var(--guide-lime-strong); }
+.button-link { align-items: center; background: var(--color-link); border-radius: 6px; color: var(--color-text-on-dark); display: inline-flex; font-weight: 600; padding: 0.7rem 1rem; }
+.button-link:focus-visible { outline: 3px solid var(--guide-focus); outline-offset: 2px; }
+.sample-analysis-note { color: var(--color-text-muted); font-family: var(--guide-mono); font-size: 0.72rem; letter-spacing: 0.08em; margin: 0.4rem 0 0; text-transform: uppercase; }
+
+/* Game over: summary tiles and key moment */
+.game-summary { display: grid; gap: 0.9rem; padding: 1.25rem 1.5rem; }
+.game-summary-heading { align-items: baseline; display: flex; justify-content: space-between; }
+.game-summary h2, .key-moment h2 { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0; }
+.game-summary h2 { font-size: 1.6rem; }
+.game-summary-tiles { display: grid; gap: 0.75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.summary-tile { background: var(--guide-pale); border-radius: 10px; display: grid; gap: 0.2rem; padding: 0.9rem 1rem; }
+.summary-tile strong { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; font-weight: 400; line-height: 1.1; }
+.summary-tile span { color: var(--color-text-primary); font-size: 0.95rem; }
+.key-moment { border-color: color-mix(in srgb, var(--guide-mistake) 45%, var(--color-border)); display: grid; gap: 0.45rem; padding: 1.25rem 1.5rem; }
+.key-moment-label { color: var(--guide-mistake); }
+.key-moment h2 { font-size: 1.5rem; }
+.key-moment p { color: var(--color-text-muted); line-height: 1.5; margin: 0; }
+.key-moment-actions, .review-explanation-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+.key-moment-board-note { align-items: center; color: var(--color-text-muted); display: flex; flex-wrap: wrap; font-size: 0.9rem; gap: 0.6rem; justify-content: center; margin: 0; }
+.game-result-actions.has-review { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.game-result-actions .review-game-button { background: var(--guide-deep); color: #fff; }
+:root:not([data-theme="light"]) .game-result-actions .review-game-button { background: var(--guide-lime); color: var(--guide-deep); }
+@media (max-width: 560px) { .game-summary-tiles { gap: 0.4rem; } .summary-tile { padding: 0.7rem; } .summary-tile strong { font-size: 1.7rem; } }
+
+/* Review */
+.review-page { max-width: 1312px; }
+.review-heading { margin-bottom: 1rem; }
+.review-heading .study-navigation { margin-bottom: 0.6rem; }
+.review-heading > span { font-family: var(--guide-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.review-layout { align-items: start; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, min(46%, 620px, calc(100dvh - 190px))) minmax(0, 1fr); }
+.review-board-shell { background: var(--guide-deep); border-radius: 12px; display: grid; gap: 1rem; padding: 1.25rem; }
+.review-board-row { align-items: stretch; display: grid; gap: 0.9rem; grid-template-columns: 1.1rem minmax(0, 1fr); }
+.review-board-row .board-wrap { max-width: none; }
+.eval-bar { background: #2b2b2b; border-radius: 4px; display: flex; flex-direction: column-reverse; overflow: hidden; }
+.eval-bar-white { background: #f4f3ed; display: block; transition: height 0.25s; width: 100%; }
+.review-nav { align-items: center; display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+.review-nav button { background: #fffef9; border-radius: 7px; color: var(--guide-deep); font-size: 1.05rem; min-height: 3rem; min-width: 3.5rem; }
+.review-nav button.is-primary { background: var(--guide-lime); }
+.review-nav button:focus-visible { outline: 3px solid var(--guide-lime); outline-offset: 2px; }
+.review-caption { color: #dceade; min-width: 9rem; }
+.review-side { display: grid; gap: 1.25rem; min-width: 0; }
+.review-moves { padding: 1.1rem 1.4rem; }
+.review-moves-heading { align-items: baseline; display: flex; justify-content: space-between; }
+.review-moves-heading h2 { color: var(--color-text-strong); font-size: 0.75rem; font-weight: 400; margin: 0; }
+.review-moves-heading .muted { font-size: 0.85rem; }
+.review-move-list { display: grid; gap: 0.15rem 2rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.review-move-list li { align-items: center; display: grid; gap: 0.5rem; grid-template-columns: 2.5rem 1fr 1fr; }
+.review-move-number { color: var(--color-text-muted); font-family: var(--guide-mono); }
+.review-move { background: transparent; border-radius: 5px; color: var(--color-text-strong); font-family: var(--guide-mono); font-size: 1rem; justify-self: start; padding: 0.2rem 0.45rem; text-align: left; }
+.review-move:hover { background: var(--guide-pale); }
+.review-move.is-current { background: var(--guide-deep); color: #fff; }
+:root:not([data-theme="light"]) .review-move.is-current { background: var(--guide-lime); color: var(--guide-deep); }
+.review-move:focus-visible { outline: 3px solid var(--guide-focus); outline-offset: 1px; }
+.review-mark { font-weight: 700; }
+.review-move.is-mistake .review-mark, .review-move.is-blunder .review-mark { color: var(--guide-mistake); }
+.review-move.is-current .review-mark { color: inherit; }
+.review-explanation { border-color: color-mix(in srgb, var(--guide-mistake) 45%, var(--color-border)); display: grid; gap: 0.55rem; padding: 1.25rem 1.5rem; }
+.review-explanation.is-slip { border-color: color-mix(in srgb, #b39a2a 45%, var(--color-border)); }
+.review-explanation-top { align-items: center; display: flex; gap: 1rem; justify-content: space-between; }
+.review-explanation h2 { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-size: 1.85rem; font-weight: 400; margin: 0.2rem 0; }
+.review-explanation p { line-height: 1.55; margin: 0; }
+.review-engine-line { border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.9rem; padding-top: 0.75rem; }
+.review-neutral { display: grid; gap: 0.75rem; justify-items: start; padding: 1.1rem 1.4rem; }
+.review-neutral p { margin: 0; }
+.review-back-link { align-self: center; }
+@media (max-width: 1100px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr); }
+  .review-board-shell { justify-self: center; max-width: 620px; width: 100%; }
+}
+@media (max-width: 560px) {
+  .review-board-shell { border-radius: 0; margin-inline: calc(50% - 50vw); max-width: none; padding: 0.75rem 0.5rem; width: 100vw; }
+  .review-board-row { gap: 0.4rem; grid-template-columns: 0.6rem minmax(0, 1fr); }
+  .review-explanation, .review-moves { padding: 1rem; }
+  .review-explanation h2 { font-size: 1.5rem; }
+  .review-explanation-top { flex-wrap: wrap; }
+}
+.start-guide-feedback:empty { display: none; }
+.start-guide-feedback p { color: var(--guide-lime); margin: 0; }
+@media (max-width: 560px) {
+  .game-result-actions.has-review button { flex: 1 1 100%; min-height: 48px; }
+  .game-layout .sample-analysis-note { font-size: 0.72rem; }
+}

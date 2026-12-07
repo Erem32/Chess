@@ -7,8 +7,9 @@ from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models import User
 from app.schemas.chat import ChatHistoryResponse
-from app.schemas.game import DrawClaimOptions, DrawClaimRequest, GameDetailRead, GameHistoryPage, GameHistoryResponse
+from app.schemas.game import DrawClaimOptions, DrawClaimRequest, GameDetailRead, GameHistoryItem, GameHistoryPage, GameHistoryResponse
 from app.schemas.move import MoveListResponse
+from app.services.analysis_service import AnalysisService
 from app.services.chess_service import (
     DrawOfferError,
     GameAccessError,
@@ -30,6 +31,7 @@ from app.services.game_service import (
 
 router = APIRouter()
 game_service = GameService()
+analysis_service = AnalysisService(game_service)
 
 
 def _game_access_error_response(exc: Exception) -> HTTPException | None:
@@ -74,7 +76,9 @@ def my_game_history(
     games = game_service.list_history_for_user(db, current_user, limit + 1, before_id)
     has_more = len(games) > limit
     games = games[:limit]
-    return GameHistoryPage(games=games, next_before_id=games[-1].id if has_more else None)
+    summaries = analysis_service.summaries_for_games(db, games, current_user)
+    items = [GameHistoryItem.model_validate(game).model_copy(update={"analysis_summary": summaries.get(game.id)}) for game in games]
+    return GameHistoryPage(games=items, next_before_id=games[-1].id if has_more else None)
 
 
 @router.get("/my-active", response_model=GameDetailRead | None)

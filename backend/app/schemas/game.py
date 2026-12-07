@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas.analysis import AnalysisSummary
+
 
 class GameRead(BaseModel):
     id: int
@@ -34,7 +36,12 @@ class GameHistoryResponse(BaseModel):
     games: list[GameDetailRead]
 
 
-class GameHistoryPage(GameHistoryResponse):
+class GameHistoryItem(GameDetailRead):
+    analysis_summary: AnalysisSummary | None = None
+
+
+class GameHistoryPage(BaseModel):
+    games: list[GameHistoryItem]
     next_before_id: int | None = None
 
 
