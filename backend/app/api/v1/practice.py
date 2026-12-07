@@ -88,3 +88,26 @@ def puzzle_line(
         return puzzle_service.reveal(exercise, payload.moves)
     except puzzle_service.InvalidPuzzleProgress as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+def find_lesson(exercise_id: str) -> practice_service.PracticeExercise:
+    exercise = practice_service.find_exercise(exercise_id)
+    if exercise is None or exercise.kind != "lesson":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
+    return exercise
+
+
+@router.get("/lessons/{exercise_id}/hint", response_model=PuzzleHintResponse)
+def lesson_hint(
+    exercise_id: str,
+    _user: Annotated[User, Depends(get_current_user)],
+) -> PuzzleHintResponse:
+    return puzzle_service.hint(find_lesson(exercise_id), [])
+
+
+@router.get("/lessons/{exercise_id}/solution", response_model=PuzzleSolutionResponse)
+def lesson_solution(
+    exercise_id: str,
+    _user: Annotated[User, Depends(get_current_user)],
+) -> PuzzleSolutionResponse:
+    return practice_service.puzzle_solution(find_lesson(exercise_id))

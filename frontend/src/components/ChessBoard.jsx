@@ -34,7 +34,7 @@ const PLAY_PIECES = Object.fromEntries(
     })])
 );
 
-export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null, playPieces = false, hideNotation = false, boardId = "game-board" }) {
+export default function ChessBoard({ fen, onMove, playerColor, isInteractive = true, onInvalidAttempt, palette = "classic", outerCoordinates = false, lastMove = null, playPieces = false, hideNotation = false, boardId = "game-board", assistSquare = null }) {
   const { showLegalMoves } = useSettings();
   const boardRef = useRef(null);
   const [desktopCoordinates, setDesktopCoordinates] = useState(() => outerCoordinates && window.matchMedia("(min-width: 1101px)").matches);
@@ -54,6 +54,12 @@ export default function ChessBoard({ fen, onMove, playerColor, isInteractive = t
   const squareStyles = {};
   if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(lastMove ?? "")) {
     for (const square of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) squareStyles[square] = { backgroundColor: "#d8df86" };
+  }
+  // Help after repeated wrong tries: outline a piece and dot its legal squares.
+  if (assistSquare && !selectedSquare) {
+    for (const [square, style] of Object.entries(buildSquareStyles(fen, assistSquare, legalMovesFrom(fen, assistSquare, playerColor, boardInteractive)))) {
+      squareStyles[square] = { ...squareStyles[square], ...style };
+    }
   }
   if (showLegalMoves) {
     for (const [square, style] of Object.entries(buildSquareStyles(fen, selectedSquare, legalMoves))) {

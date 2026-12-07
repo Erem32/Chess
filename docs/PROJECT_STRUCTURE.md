@@ -62,6 +62,8 @@ The React application lives in [frontend/src/](../frontend/src/).
 | [components/](../frontend/src/components/) | Reusable interface pieces such as the chessboard, game action panels, chat, navigation, and move history. |
 | [features/game/](../frontend/src/features/game/) | Shared game presentation, socket-event normalization and snapshot buffering, reconnect scheduling, background state refresh, board consistency checks, chat history navigation, draw-claim request handling, and chat acknowledgement tracking. |
 | [features/opening/](../frontend/src/features/opening/) | Browser-local completion storage for opening guides, separated by user ID. |
+| [features/lessons/](../frontend/src/features/lessons/) | Browser-local lesson progress per user, the start/next markers and topic counts. |
+| [features/onboarding/](../frontend/src/features/onboarding/) | Start-guide step logic for new players on the Play overview. |
 | [api/](../frontend/src/api/) | REST calls, WebSocket connection, and token storage helpers. |
 | [context/](../frontend/src/context/) | Authentication and per-user, browser-local preferences ([preferences.js](../frontend/src/features/settings/preferences.js)). |
 | [styles/](../frontend/src/styles/) | Shared CSS. |
@@ -91,6 +93,8 @@ The PostgreSQL concurrency tests in `test_game_concurrency_postgres.py` are skip
 The lessons and puzzles screens load exercises from the practice API and send moves for server validation. Multi-move puzzles replay the server-owned solution line, including the opponent's replies. Solved puzzle IDs are kept in browser local storage per user, independently of online game state.
 
 The opening guide service validates the authored catalog and sends positions to a read-only board; it does not create or change online games. Completion is saved only in the browser and is not synchronized with the backend.
+
+New players (no completed games, no active game or search) see a three-step start guide on the Play overview instead of the "Find a game" hero; steps are links to lesson 1, puzzle 1 and matchmaking, and the guide can be hidden in place or in Settings. The lessons tab has a start card for the first incomplete lesson, topic chips from `topic_group`, and a "What you will learn" column from `summary`. In a lesson, two wrong tries mark the target piece's legal squares (when coach tips are on) and a third offers the solution via `GET /api/v1/practice/lessons/{id}/hint` and `/solution`.
 
 Lessons, puzzles, opening guides, and teaching examples share responsive catalog pagination; lesson and example cards retain their topic labels. Teaching examples use a shared read-only guide component; the opening page uses the same read-only board and learning layout. The server validates their example positions and moves before returning them. The dashboard links to lessons, puzzles, openings and examples.
 

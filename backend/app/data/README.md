@@ -7,6 +7,7 @@
 - `fen`: a valid chess position in FEN, including the side to move.
 - `instruction`: nonempty text shown with the position.
 - `title` and `category`: optional display title and grouping for lessons.
+- `topic_group`, `summary` and `intro`: optional lesson library fields. `topic_group` is `Basics`, `Special moves` or `Tactics` and drives the topic filter chips; `summary` fills the "What you will learn" column; `intro` is the short line on the start card (the summary is used when it is absent).
 - `accepted_moves`: one or more distinct, legal UCI moves from that position, including a promotion piece when required.
 - `solution_moves`: optional UCI sequence for a puzzle, alternating player and opponent moves and ending with the player. The first item must be the sole `accepted_moves` entry. Without a sequence, a puzzle is single-move and accepts any listed move.
 - `correct_feedback`, `incorrect_feedback` and `explanation`: optional text.

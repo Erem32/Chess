@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { getPuzzleHint, getPuzzleSolution, getPuzzles, submitPuzzleMove } from "../api/practice.js";
 import ChessBoard from "../components/ChessBoard.jsx";
@@ -38,6 +39,8 @@ export default function PuzzlesPage() {
   const [page, setPage] = useState(0);
   const [progress, setProgress] = useState(() => loadPuzzleProgress(browserStorage(), user?.id));
   const revision = useRef(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedPuzzleId = searchParams.get("puzzle");
   const completed = useMemo(() => new Set(progress.userId === userId ? progress.completed : []), [progress, userId]);
 
   useEffect(() => {
@@ -67,6 +70,18 @@ export default function PuzzlesPage() {
     setPending(false);
     setReview(null);
     setReviewStep(0);
+  }
+
+  // Open a puzzle linked from the start guide or review (?puzzle=<id>).
+  useEffect(() => {
+    if (!linkedPuzzleId || !catalog) return;
+    const puzzle = catalog.find((item) => item.id === linkedPuzzleId);
+    if (puzzle && selected?.id !== puzzle.id) selectPuzzle(puzzle);
+  }, [linkedPuzzleId, catalog]);
+
+  function backToList() {
+    if (linkedPuzzleId) setSearchParams({}, { replace: true });
+    selectPuzzle(null);
   }
 
   function markSolved(id) {
@@ -174,7 +189,7 @@ export default function PuzzlesPage() {
 
   return <section className={`study-page puzzles-page${selected ? " study-page--detail" : " study-catalog-page"}`}>
     <PageHeader eyebrow="LEARN & PRACTISE" title={selected ? (TITLES[selected.id] ?? "Find the move") : "Puzzles"} description="Find the best continuation in each position."
-      backToList={selected ? { label: "All puzzles", onClick: () => selectPuzzle(null) } : null} />
+      backToList={selected ? { label: "All puzzles", onClick: backToList } : null} />
     {storageWarning && <p className="puzzle-warning" role="status">Progress could not be saved in this browser. You can still solve puzzles.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     {error && catalog === null && <button type="button" onClick={() => setLoadAttempt((value) => value + 1)}>Retry loading</button>}

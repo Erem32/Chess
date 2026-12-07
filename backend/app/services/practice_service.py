@@ -26,6 +26,9 @@ class PracticeExercise(BaseModel):
     instruction: str = Field(min_length=1)
     title: str | None = Field(default=None, min_length=1)
     category: str | None = Field(default=None, min_length=1)
+    topic_group: Literal["Basics", "Special moves", "Tactics"] | None = None
+    summary: str | None = Field(default=None, min_length=1)
+    intro: str | None = Field(default=None, min_length=1)
     accepted_moves: list[str] = Field(min_length=1)
     correct_feedback: str | None = None
     incorrect_feedback: str | None = None
@@ -87,6 +90,7 @@ def list_exercises(kind: str | None = None) -> list[PracticeExerciseRead]:
     return [
         PracticeExerciseRead(id=item.id, fen=item.fen, instruction=item.instruction,
                              title=item.title, category=item.category,
+                             topic_group=item.topic_group, summary=item.summary, intro=item.intro,
                              rating=item.rating, source_url=item.source_url)
         for item in load_exercises() if kind is None or item.kind == kind
     ]

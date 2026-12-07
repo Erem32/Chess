@@ -118,3 +118,37 @@ def test_authored_opening_sequence():
         board.push_san(step["move"])
         assert step["fen"] == board.fen()
         assert step["explanation"]
+
+
+def test_lessons_expose_library_fields():
+    lessons = [item for item in load_exercises() if item.kind == "lesson"]
+    assert all(item.topic_group in {"Basics", "Special moves", "Tactics"} for item in lessons)
+    assert all(item.summary for item in lessons)
+    assert [item.summary for item in lessons[:6]] == [
+        "Advance one or two squares", "The L-shaped jump", "Slide along diagonals",
+        "Slide along files and ranks", "Rook and bishop combined", "One step, and why it must stay safe",
+    ]
+    app.dependency_overrides[get_current_user] = lambda: User(id=1, username="learner", email="learner@example.com", hashed_password="x")
+    try:
+        with TestClient(app) as client:
+            first = client.get("/api/v1/practice/exercises?kind=lesson").json()[0]
+    finally:
+        app.dependency_overrides.clear()
+    assert first["topic_group"] == "Basics"
+    assert first["summary"] == "Advance one or two squares"
+    assert first["intro"] == "Learn when a pawn can advance two squares."
+    assert "accepted_moves" not in first
+
+
+def test_lesson_hint_and_solution_reveal_the_lesson_move():
+    app.dependency_overrides[get_current_user] = lambda: User(id=1, username="learner", email="learner@example.com", hashed_password="x")
+    try:
+        with TestClient(app) as client:
+            assert client.get("/api/v1/practice/lessons/lesson-pawn/hint").json() == {"square": "e2", "piece": "pawn"}
+            solution = client.get("/api/v1/practice/lessons/lesson-pawn/solution").json()
+            assert solution["move_uci"] == "e2e4"
+            assert solution["fen"].startswith("rnbqkbnr/pppppppp/8/8/4P3/")
+            assert client.get("/api/v1/practice/lessons/puzzle-win-queen/hint").status_code == 404
+            assert client.get("/api/v1/practice/lessons/missing/solution").status_code == 404
+    finally:
+        app.dependency_overrides.clear()

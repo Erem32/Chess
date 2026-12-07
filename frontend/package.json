@@ -27,7 +27,8 @@
     "test:e2e:headers": "node e2e/headers.cjs",
     "test:e2e:catalog": "node e2e/catalog-layout.cjs",
     "test:e2e:dashboard": "node e2e/dashboard-layout.cjs",
-    "test:e2e:dashboard-abort": "node e2e/dashboard-abort.cjs"
+    "test:e2e:dashboard-abort": "node e2e/dashboard-abort.cjs",
+    "test:e2e:guided": "node e2e/guided-experience.cjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.0.2",

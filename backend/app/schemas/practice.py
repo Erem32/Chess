@@ -9,6 +9,9 @@ class PracticeExerciseRead(BaseModel):
     instruction: str
     title: str | None = None
     category: str | None = None
+    topic_group: str | None = None
+    summary: str | None = None
+    intro: str | None = None
     rating: int | None = None
     source_url: str | None = None
 

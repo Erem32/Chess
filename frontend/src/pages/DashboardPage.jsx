@@ -6,6 +6,7 @@ import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 import DecorativeChessboard from "../components/DecorativeChessboard.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import StartGuide from "../components/StartGuide.jsx";
 import UiIcon from "../components/UiIcon.jsx";
 import "./LessonsPage.css";
 import "./DashboardPage.css";
@@ -20,6 +21,10 @@ import {
   leaveMatchmaking
 } from "../api/games.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useSettings } from "../context/SettingsContext.jsx";
+import { loadLessonProgress } from "../features/lessons/lessonProgress.js";
+import { buildStartGuide, shouldShowStartGuide, START_LESSON_ID, START_PUZZLE_ID } from "../features/onboarding/startGuide.js";
+import { loadPuzzleProgress } from "../features/puzzles/puzzleProgress.js";
 import { formatGameDuration, formatPlayerColor, humanizeGameValue, resolveGameStatusClass, resolvePlayerResult } from "../features/game/gamePresentation.js";
 
 const EMPTY_STATS = {
@@ -31,11 +36,15 @@ const EMPTY_STATS = {
 
 const MATCHMAKING_PENDING_KEY = "matchmaking_pending";
 const LEARNING_LINKS = [
-  { title: "Puzzles", description: "Solve tactical positions", path: "/puzzles" },
-  { title: "Lessons", description: "Practise rules and tactics", path: "/lessons" },
-  { title: "Opening", description: "Explore opening guides", path: "/opening" },
-  { title: "Examples", description: "See ideas move by move", path: "/examples" }
+  { title: "Lessons", description: "Learn one rule at a time, with a move to try", path: "/lessons", symbol: "♞" },
+  { title: "Examples", description: "Watch a move explained step by step", path: "/examples", symbol: "♘" },
+  { title: "Puzzles", description: "Find the best move in a position", path: "/puzzles", symbol: "♟" },
+  { title: "Opening", description: "Learn the first moves of famous games", path: "/opening", symbol: "♝" }
 ];
+
+function browserStorage() {
+  try { return window.localStorage; } catch { return null; }
+}
 
 function resolveGameId(data) {
   return data?.game_id ?? data?.game?.id ?? data?.id ?? null;
@@ -56,6 +65,7 @@ function setMatchmakingPending(value) {
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { startGuideHidden, setPreference } = useSettings();
   const [stats, setStats] = useState(null);
   const [statsError, setStatsError] = useState("");
   const [status, setStatus] = useState("");
@@ -298,6 +308,18 @@ export default function DashboardPage() {
   }
 
   const showDesktopQueue = desktopQueue && isWaiting && !activeGame?.id;
+  const lessonDone = loadLessonProgress(browserStorage(), user?.id).completed.includes(START_LESSON_ID);
+  const puzzleDone = loadPuzzleProgress(browserStorage(), user?.id).completed.includes(START_PUZZLE_ID);
+  const guide = buildStartGuide({ lessonDone, puzzleDone, gameStarted: Boolean(recentGames?.length) || Number(stats?.games_played) > 0 });
+  const showGuide = Boolean(stats && recentGames && !checkingActiveGame) && shouldShowStartGuide({
+    completedGames: Number(stats.games_played), hidden: startGuideHidden, guide, hasActiveGame: Boolean(activeGame?.id), isSearching: isWaiting || isJoining
+  });
+
+  function handleGuideStep(stepId) {
+    if (stepId === "lesson") navigate(`/lessons?lesson=${START_LESSON_ID}`);
+    else if (stepId === "puzzle") navigate(`/puzzles?puzzle=${START_PUZZLE_ID}`);
+    else handleJoinQueue();
+  }
   const totalGames = Number(stats?.games_played ?? 0);
   const wins = Number(stats?.wins ?? 0);
   const losses = Number(stats?.losses ?? 0);
@@ -314,10 +336,11 @@ export default function DashboardPage() {
   ];
 
   return (
-    <section className="dashboard-page">
+    <section className={`dashboard-page${showGuide ? " dashboard-page--guide" : ""}`}>
       {confirmAbort && <ConfirmationDialog title="Abort this game?" description="Aborting is allowed only before the first move and does not count as a result. After a move, open the game to resign." confirmLabel="Abort game" onConfirm={handleEndActiveGame} onDismiss={() => setConfirmAbort(false)} />}
       <div className="dashboard-title-row">
-        <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />
+        {showGuide ? <PageHeader eyebrow="Dashboard" title={`Welcome, ${user?.username ?? "player"}`} description="Three short steps take you from the first move to your first game." showBack={false} />
+          : <PageHeader eyebrow="Dashboard" title="Play overview" showBack={false} />}
         <span className="dashboard-today">{new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date())}</span>
       </div>
 
@@ -336,6 +359,7 @@ export default function DashboardPage() {
       </section>}
       <div className="dashboard-grid" inert={showDesktopQueue || undefined} aria-hidden={showDesktopQueue || undefined}>
         <div className="dashboard-main">
+          {showGuide ? <StartGuide guide={guide} onStep={handleGuideStep} onHide={() => setPreference("startGuideHidden", true)} busyStep={isJoining ? "game" : null} error={error} /> :
           <section className="panel dashboard-card dashboard-play-card">
             <div className="dashboard-position-preview">
               {checkingActiveGame ? <LoadingPlaceholder variant="board" label="Loading active game" /> : activeGame?.current_fen ? <><ChessBoard palette="study" playPieces hideNotation fen={activeGame.current_fen}
@@ -381,20 +405,20 @@ export default function DashboardPage() {
               {status && !(isWaiting && status === "Waiting for another player") && <p className="dashboard-status">{status}</p>}
               {error && <p className="error">{error}</p>}
             </div>
-          </section>
+          </section>}
 
           <section className="panel dashboard-card dashboard-learning-card">
             <div className="dashboard-section-heading">
               <div>
                 <h2>Study room</h2>
-                <p className="muted">Choose how you want to improve.</p>
+                <p className="muted">Four ways to practise. Not sure? Start with Lessons.</p>
               </div>
             </div>
             <div className="dashboard-learning-grid">
               {LEARNING_LINKS.map((item) => <button key={item.path} type="button" className="dashboard-learning-link"
                 aria-label={`Open ${item.title.toLowerCase()}`} onClick={() => navigate(item.path)}>
-                <span className="dashboard-learning-symbol" aria-hidden="true">{({ Puzzles: "♞", Lessons: "♙", Opening: "♝", Examples: "♘" })[item.title]}</span>
-                <span><strong>{item.title}</strong><span>{item.description}</span></span>
+                <span className="dashboard-learning-symbol" aria-hidden="true">{item.symbol}</span>
+                <span><strong>{item.title}{item.path === "/lessons" && !lessonDone && <span className="chip chip--lime start-here-tag">Start here</span>}</strong><span>{item.description}</span></span>
                 <UiIcon name="arrow" />
               </button>)}
             </div>
@@ -417,7 +441,7 @@ export default function DashboardPage() {
               <LoadingPlaceholder label="Loading recent games" count={1} />
             ) : latestGames.length === 0 ? (
               <p className="muted dashboard-empty-state">
-                No games yet. Your active and completed games will appear here.
+                {showGuide ? "Your games will appear here after you play. Each one can be reviewed with move-by-move explanations." : "No games yet. Your active and completed games will appear here."}
               </p>
             ) : (
               <div className="latest-games-list">

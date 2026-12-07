@@ -37,3 +37,11 @@ export function getPuzzleHint(id, moves) {
 export function getPuzzleSolution(id, moves) {
   return puzzleRequest(id, "solution", { moves });
 }
+
+export function getLessonHint(id) {
+  return apiRequest(`/api/v1/practice/lessons/${encodeURIComponent(id)}/hint`);
+}
+
+export function getLessonSolution(id) {
+  return apiRequest(`/api/v1/practice/lessons/${encodeURIComponent(id)}/solution`);
+}
