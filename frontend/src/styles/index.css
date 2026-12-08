@@ -1214,8 +1214,9 @@ input {
   .game-board-shell { background: #193f31; border-radius: 0.55rem; display: grid; padding: 0.4rem; width: min(100%, 560px, max(220px, calc(100dvh - 270px))); }
   .game-board-shell .board-wrap, .game-board-shell .loading-board { border: 0; border-radius: 0; width: 100%; }
   .game-board-player { align-items: center; color: #f7faef; display: flex; font-size: 0.8rem; gap: 1rem; height: 1.5rem; justify-content: space-between; min-width: 0; }
-  .game-board-player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .game-board-player span { color: #dceade; flex: 0 0 auto; text-transform: capitalize; }
+  .game-board-player strong { flex: 1 1 auto; min-width: 0; }
+  .game-board-player-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-board-player-side { color: #dceade; flex: 0 0 auto; text-transform: capitalize; }
 }
 
 .board-feedback-panel.is-result { overflow-y: auto; }
@@ -1244,8 +1245,10 @@ input {
   .desktop-game-sidebar .game-information-panel .chat-panel, .desktop-game-sidebar .game-information-panel .move-panel { background: transparent; border: 0; height: 100%; padding: 0; }
   .desktop-game-sidebar .game-information-panel .chat-panel h2, .desktop-game-sidebar .game-information-panel .move-panel h2 { display: none; }
   .desktop-game-sidebar .button-panel { padding: 1rem 1.5rem; }
-  .desktop-game-sidebar .game-action-slot .secondary-button { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-strong); }
-  .desktop-game-sidebar .game-action-slot .danger-button { background: transparent; border: 1px solid #c88378; color: var(--color-danger); }
+  .desktop-game-sidebar .game-action-slot .secondary-button { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--color-border); color: var(--color-text-strong); }
+  .desktop-game-sidebar .game-action-slot .danger-button { background: rgba(200, 85, 61, 0.18); border: 1px solid #c8553d; color: #f2a08f; }
+  :root[data-theme="light"] .desktop-game-sidebar .game-action-slot .secondary-button { background: transparent; }
+  :root[data-theme="light"] .desktop-game-sidebar .game-action-slot .danger-button { background: #fbecea; color: var(--color-danger); }
   .desktop-game-sidebar .button-panel.is-complete { background: transparent; border: 0; padding: 0.75rem 0 0; }
   .desktop-game-sidebar .button-panel.is-complete h2 { display: none; }
   .desktop-game-sidebar .game-result-actions { display: flex; min-height: 0; }
@@ -1297,7 +1300,8 @@ input {
 .confirmation-dialog h2 { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; font-weight: 400; margin: 0 0 0.75rem; }
 .confirmation-dialog p { line-height: 1.5; margin: 0 0 1.25rem; }
 .confirmation-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.confirmation-actions .danger-button { background: transparent; border: 1px solid #c88378; color: var(--color-danger); }
+.confirmation-actions .danger-button { background: rgba(200, 85, 61, 0.18); border: 1px solid #c8553d; color: #f2a08f; }
+:root[data-theme="light"] .confirmation-actions .danger-button { background: #fbecea; color: var(--color-danger); }
 
 /* Decorative board is illustrative and never represents a saved game. */
 .decorative-chessboard { aspect-ratio: 1; min-width: 0; width: 100%; }

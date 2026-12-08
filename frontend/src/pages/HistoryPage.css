@@ -159,12 +159,19 @@
   .history-featured--summary > div { display: grid; gap: 0.35rem; grid-template-columns: 1fr; }
   .history-featured--summary h3 { font-size: 1.85rem; }
   .history-featured--summary .history-featured-result { display: none; }
-  .history-page--insights .history-body { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(260px, 27rem); }
+  .history-page--insights .history-body { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 24rem); }
   .history-page--insights .history-archive { min-height: 0; }
   .history-page--insights .history-side { align-content: start; display: grid; gap: 1.25rem; min-height: 0; overflow-y: auto; }
-  .history-columns, .history-archive .history-row { grid-template-columns: minmax(60px, 0.6fr) minmax(80px, 0.9fr) minmax(110px, 1fr) minmax(60px, 0.6fr) minmax(60px, 0.6fr) minmax(130px, 1.3fr) minmax(130px, 1.1fr) 5rem; }
+  /* The Game column fits "Game #9999"; minimums plus gaps must fit the table, or cells overlap. */
+  .history-columns, .history-archive .history-row { column-gap: 0.75rem; grid-template-columns: 6rem minmax(80px, 0.9fr) minmax(110px, 1fr) minmax(60px, 0.6fr) minmax(64px, 0.6fr) minmax(100px, 1.2fr) minmax(110px, 1.1fr) 5rem; }
   .history-accuracy, .history-findings { color: var(--color-text-primary); font-size: 1rem; }
   .history-review { font-size: 0.95rem; }
   .history-archive .history-row { min-height: 5rem; }
 }
 .history-game-link strong { white-space: nowrap; }
+/* Narrow desktops drop the Side column (the featured game still names the side). */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .history-columns, .history-archive .history-row { grid-template-columns: 6rem minmax(80px, 0.9fr) minmax(110px, 1fr) minmax(64px, 0.6fr) minmax(100px, 1.2fr) minmax(110px, 1.1fr) 5rem; padding-left: 1rem; padding-right: 1rem; }
+  .history-columns { margin: 0 1rem; padding-left: 0; padding-right: 0; }
+  .history-columns > span:nth-child(4), .history-archive .history-game-side { display: none; }
+}

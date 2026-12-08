@@ -247,7 +247,6 @@
 .lime-button:hover { background: var(--guide-lime-strong); }
 .button-link { align-items: center; background: var(--color-link); border-radius: 6px; color: var(--color-text-on-dark); display: inline-flex; font-weight: 600; padding: 0.7rem 1rem; }
 .button-link:focus-visible { outline: 3px solid var(--guide-focus); outline-offset: 2px; }
-.sample-analysis-note { color: var(--color-text-muted); font-family: var(--guide-mono); font-size: 0.72rem; letter-spacing: 0.08em; margin: 0.4rem 0 0; text-transform: uppercase; }
 
 /* Game over: summary tiles and key moment */
 .game-summary { display: grid; gap: 0.9rem; padding: 1.25rem 1.5rem; }
@@ -310,6 +309,26 @@
 .review-neutral { display: grid; gap: 0.75rem; justify-items: start; padding: 1.1rem 1.4rem; }
 .review-neutral p { margin: 0; }
 .review-back-link { align-self: center; }
+/* Beginner tips: a lime-edged card at the top of the review and a dot on tip moves. */
+.review-tips { border-left: 4px solid var(--guide-lime-strong); display: grid; gap: 0.6rem; padding: 1rem 1.4rem; }
+.review-tips-heading { align-items: baseline; display: flex; justify-content: space-between; }
+.review-tips-heading h2 { color: var(--color-text-strong); font-size: 0.75rem; font-weight: 400; margin: 0; }
+.review-tips-heading .muted { font-size: 0.85rem; }
+.review-tips-list { display: grid; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
+.review-tip-link { align-items: center; background: transparent; border: 1px solid var(--color-border); border-radius: 7px; color: var(--color-text-strong); display: grid; gap: 0.75rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto; padding: 0.5rem 0.75rem; text-align: left; width: 100%; }
+.review-tip-link:hover { border-color: var(--color-link); }
+.review-tip-link.is-current { background: var(--guide-pale); border-color: var(--guide-lime-strong); }
+.review-tip-link:focus-visible { outline: 3px solid var(--guide-focus); outline-offset: 1px; }
+.review-tip-move { color: var(--color-text-muted); font-family: var(--guide-mono); font-size: 0.9rem; }
+.review-tip-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-move.has-tip { position: relative; }
+.review-move.has-tip::after { background: var(--guide-lime-strong); border: 1px solid var(--guide-deep); border-radius: 50%; content: ""; height: 0.45rem; position: absolute; right: -0.1rem; top: 0.05rem; width: 0.45rem; }
+.review-tip-detail { border-color: color-mix(in srgb, var(--guide-lime-strong) 55%, var(--color-border)); }
+.review-tip-detail h2 { color: var(--color-text-strong); font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; font-weight: 400; margin: 0; }
+.review-tip-detail p { line-height: 1.55; }
+.review-tip-detail .review-explanation-actions { align-items: center; margin-top: 0.2rem; }
+.review-tip-glossary { font-weight: 600; }
 @media (max-width: 1100px) {
   .review-layout { grid-template-columns: minmax(0, 1fr); }
   .review-board-shell { justify-self: center; max-width: 620px; width: 100%; }
@@ -317,7 +336,9 @@
 @media (max-width: 560px) {
   .review-board-shell { border-radius: 0; margin-inline: calc(50% - 50vw); max-width: none; padding: 0.75rem 0.5rem; width: 100vw; }
   .review-board-row { gap: 0.4rem; grid-template-columns: 0.6rem minmax(0, 1fr); }
-  .review-explanation, .review-moves { padding: 1rem; }
+  .review-explanation, .review-moves, .review-tips { padding: 1rem; }
+  .review-tip-link { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .review-tip-link .chip { display: none; }
   .review-explanation h2 { font-size: 1.5rem; }
   .review-explanation-top { flex-wrap: wrap; }
 }
@@ -325,7 +346,6 @@
 .start-guide-feedback p { color: var(--guide-lime); margin: 0; }
 @media (max-width: 560px) {
   .game-result-actions.has-review button { flex: 1 1 100%; min-height: 48px; }
-  .game-layout .sample-analysis-note { font-size: 0.72rem; }
 }
 
 /* Puzzles: why it works and keep going */
@@ -414,7 +434,7 @@
   .game-layout .desktop-game-sidebar { align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 0.15rem; }
 
   /* Review */
-  .app-shell .review-page { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding-bottom: 0; }
+  .app-shell .review-page { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding-bottom: 0; width: 100%; }
   .review-page .review-heading { flex: 0 0 auto; margin-bottom: 0.75rem; }
   .review-page .review-heading h1 { font-size: 2.4rem; }
   .review-page .review-layout { align-items: stretch; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr); min-height: 0; }
@@ -471,3 +491,8 @@
   .dashboard-page--guide .dashboard-stat-card:first-child strong { font-size: 2rem !important; min-height: 0 !important; }
   .dashboard-page--guide .dashboard-card { gap: 0.35rem !important; }
 }
+
+/* Scrolling panels keep room for the scrollbar so it never covers text or switches. */
+.tips-panel, .game-layout .desktop-game-sidebar, .review-page .review-side, .glossary-page .glossary-entries,
+.history-archive .history-list { scrollbar-gutter: stable; }
+.game-information-panel .tips-panel, .game-layout .desktop-game-sidebar, .review-page .review-side { padding-right: 0.5rem; }

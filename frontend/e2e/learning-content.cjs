@@ -101,7 +101,7 @@ if (process.env.CHESS_E2E_ALLOW_REGISTRATION !== '1' || !baseURL || !chromePath)
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Ne6+ checks the king on g7 and attacks the queen on c7.').waitFor();
     await page.goto(`${baseURL}/opening`);
-    assert.equal(await page.getByRole('link', { name: 'Opening', exact: true }).getAttribute('aria-current'), 'page');
+    assert.equal(await page.getByRole('link', { name: 'Openings', exact: true }).getAttribute('aria-current'), 'page');
     await page.getByRole('button', { name: /Italian Game, not completed/ }).click();
     await page.getByRole('heading', { name: 'Italian Game', level: 1 }).waitFor();
     for (let i = 0; i < 14; i += 1) await page.getByRole('button', { name: 'Next move' }).click();

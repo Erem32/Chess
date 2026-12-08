@@ -39,7 +39,7 @@ const LEARNING_LINKS = [
   { title: "Lessons", description: "Learn one rule at a time, with a move to try", path: "/lessons", symbol: "♞" },
   { title: "Examples", description: "Watch a move explained step by step", path: "/examples", symbol: "♘" },
   { title: "Puzzles", description: "Find the best move in a position", path: "/puzzles", symbol: "♟" },
-  { title: "Opening", description: "Learn the first moves of famous games", path: "/opening", symbol: "♝" }
+  { title: "Openings", description: "Learn the first moves of famous games", path: "/opening", symbol: "♝" }
 ];
 
 function browserStorage() {

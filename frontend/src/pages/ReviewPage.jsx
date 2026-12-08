@@ -6,8 +6,8 @@ import { getGame, getGameMoves } from "../api/games.js";
 import ChessBoard from "../components/ChessBoard.jsx";
 import { SegmentedControl } from "../components/Controls.jsx";
 import EvalBar from "../components/EvalBar.jsx";
-import { SampleAnalysisNote } from "../components/GameSummary.jsx";
 import LoadingPlaceholder from "../components/LoadingPlaceholder.jsx";
+import { ReviewTipDetail, ReviewTipsCard } from "../components/ReviewTips.jsx";
 import UiIcon from "../components/UiIcon.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useSettings } from "../context/SettingsContext.jsx";
@@ -15,6 +15,7 @@ import {
   clampPly, classificationLabel, classificationMark, fenAfterUci, isFlagged, moveLabel, moveRows, nextFlaggedPly,
   positionsFromMoves, uciArrow
 } from "../features/review/review.js";
+import { beginnerTips } from "../features/review/beginnerTips.js";
 
 const PLAYED_ARROW = "#c8553d";
 const BETTER_ARROW = "#4f9a3c";
@@ -93,6 +94,10 @@ export default function ReviewPage() {
   }
   const explanation = current?.explanation;
   const label = current ? moveLabel(current.ply, current.san) : "";
+  const tips = beginnerTips(analysed, playerColor);
+  const currentTip = flagged ? null : tips.find((tip) => tip.ply === ply);
+  const nextTip = tips.find((tip) => tip.ply > ply) ?? (tips[0]?.ply !== ply ? tips[0] : null);
+  const tipPlies = new Set(tips.map((tip) => tip.ply));
   const caption = flagged ? (showBetter ? `After ${moveLabel(current.ply, current.best_move ?? better?.san ?? "")}` : `Before move ${Math.ceil(ply / 2)}${ply % 2 === 0 ? "…" : "."}`) : current ? `After ${label}` : "Starting position";
 
   return <section className="study-page review-page guide-surface">
@@ -112,13 +117,14 @@ export default function ReviewPage() {
         </div>
       </div>
       <div className="review-side">
+        <ReviewTipsCard tips={tips} sans={analysed.map((move) => move.san)} currentPly={ply} onSelect={goTo} />
         <section className="panel review-moves" aria-labelledby="review-moves-title">
           <div className="review-moves-heading"><h2 id="review-moves-title" className="mono-label">Moves</h2><span className="muted">? mistake · ?! slip · ! best</span></div>
           <ol className="review-move-list">
             {moveRows(analysed).map((row) => <li key={row.number}>
               <span className="review-move-number">{row.number}.</span>
-              {[row.white, row.black].map((move, index) => move ? <button key={move.ply} type="button" className={`review-move${move.ply === ply ? " is-current" : ""}${isFlagged(move) ? ` is-${move.cls}` : ""}`}
-                aria-current={move.ply === ply ? "step" : undefined} aria-label={`${moveLabel(move.ply, move.san)}${classificationLabel(move.cls) && move.cls !== "good" ? `, ${classificationLabel(move.cls).toLowerCase()}` : ""}`}
+              {[row.white, row.black].map((move, index) => move ? <button key={move.ply} type="button" className={`review-move${move.ply === ply ? " is-current" : ""}${isFlagged(move) ? ` is-${move.cls}` : ""}${tipPlies.has(move.ply) ? " has-tip" : ""}`}
+                aria-current={move.ply === ply ? "step" : undefined} aria-label={`${moveLabel(move.ply, move.san)}${classificationLabel(move.cls) && move.cls !== "good" ? `, ${classificationLabel(move.cls).toLowerCase()}` : ""}${tipPlies.has(move.ply) ? ", beginner tip" : ""}`}
                 onClick={() => goTo(move.ply)}>{move.san}{classificationMark(move.cls) && <span className="review-mark" aria-hidden="true"> {classificationMark(move.cls)}</span>}</button>
                 : <span key={`empty-${index}`} />)}
             </li>)}
@@ -142,11 +148,15 @@ export default function ReviewPage() {
             <button type="button" className="outline-button" disabled={nextMistake == null || nextMistake === ply} onClick={() => goTo(nextMistake)}>Next mistake ›</button>
           </div>
           {detailedReview && current.best_line && <p className="review-engine-line">Engine line (Detailed): {current.best_line}</p>}
-        </section> : <section className="panel review-neutral" aria-live="polite">
-          <p>{current ? `${label}: ${current.cls === "best" ? "the best move in this position." : "a solid move. Nothing to fix here."}` : "Step through the game with the arrows or the move list. Flagged moves come with an explanation."}</p>
+        </section> : currentTip ? <ReviewTipDetail tip={currentTip} label={label} nextTipPly={nextTip?.ply ?? null} onNextTip={() => goTo(nextTip.ply)}>
           {nextMistake != null && <button type="button" className="outline-button" onClick={() => goTo(nextMistake)}>Next mistake ›</button>}
+        </ReviewTipDetail> : <section className="panel review-neutral" aria-live="polite">
+          <p>{current ? `${label}: ${current.cls === "best" ? "the best move in this position." : "a solid move. Nothing to fix here."}` : "Step through the game with the arrows or the move list. Flagged moves come with an explanation, and moves marked with a dot carry a beginner tip."}</p>
+          <div className="review-explanation-actions">
+            {nextTip && <button type="button" className="outline-button" onClick={() => goTo(nextTip.ply)}>{ply === 0 || ply === total ? "See the tips" : "Next tip"} ›</button>}
+            {nextMistake != null && <button type="button" className="outline-button" onClick={() => goTo(nextMistake)}>Next mistake ›</button>}
+          </div>
         </section>}
-        <SampleAnalysisNote mode={data.analysis.mode} />
       </div>
     </div>
   </section>;

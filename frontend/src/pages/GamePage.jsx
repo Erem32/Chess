@@ -471,11 +471,11 @@ export default function GamePage() {
       {pendingCoachMarks.length > 0 && <CoachMarks pending={pendingCoachMarks} total={COACH_MARKS.length} onGotIt={markCoachMark} onSkip={skipCoachMarks} />}
       <div className="game-board-column">
         <div className="game-board-shell" data-coach="board">
-          <div className="game-board-player"><strong className={topPlayer?.color === "white" ? "is-white" : "is-black"}>{topPlayer?.name ?? "Opponent"}</strong><span>{topPlayer?.color ? `${topPlayer.color} pieces` : ""}</span></div>
+          <BoardPlayer player={topPlayer} fallbackName="Opponent" fallbackColor="black" />
           {game && String(game.id) === String(gameId) ? <ChessBoard palette="study" playPieces outerCoordinates fen={boardFen} lastMove={showKeyMoment ? moves[keyMoment.ply - 1]?.move_uci : highlightedMove} onMove={handleBoardMove} playerColor={playerColor} isInteractive={canMove && !showKeyMoment}
             markedSquares={boardMarks} arrows={keyArrow ? [keyArrow] : null} /> :
             <LoadingPlaceholder variant="board" label={isLoading ? "Loading game" : "Game unavailable"} />}
-          <div className="game-board-player"><strong className={bottomPlayer?.color === "black" ? "is-black" : "is-white"}>{bottomPlayer?.name ?? "Player"}{bottomPlayer?.isCurrentUser ? " (you)" : ""}</strong><span>{bottomPlayer?.color ? `${bottomPlayer.color} pieces` : ""}</span></div>
+          <BoardPlayer player={bottomPlayer} fallbackName="Player" fallbackColor="white" />
         </div>
         {keyMomentFen && <p className="key-moment-board-note">
           {showKeyMoment ? `Key moment: after ${keyMoment.label}` : "Final position"}
@@ -713,4 +713,13 @@ function getUserIdFromToken(token) {
   } catch {
     return null;
   }
+}
+
+// The name gets the space first; the side label stays short ("White"/"Black").
+function BoardPlayer({ player, fallbackName, fallbackColor }) {
+  const name = `${player?.name ?? fallbackName}${player?.isCurrentUser ? " (you)" : ""}`;
+  return <div className="game-board-player">
+    <strong className={(player?.color ?? fallbackColor) === "white" ? "is-white" : "is-black"} title={name}><span className="game-board-player-name">{name}</span></strong>
+    <span className="game-board-player-side">{player?.color ?? ""}</span>
+  </div>;
 }
